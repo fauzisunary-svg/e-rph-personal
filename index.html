@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Penjana e-RPH Harian (Malaysia)</title>
-    <!-- Muat turun Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Muat turun Font Inter & Plus Jakarta Sans untuk dokumen rasmi -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
@@ -84,7 +82,6 @@
             }
         }
 
-        /* Skrolbar kemas untuk panel kiri */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -103,7 +100,7 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-    <!-- Notifikasi Toast (Ganti alert) -->
+    <!-- Notifikasi Toast -->
     <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <!-- Bar Navigasi Atas -->
@@ -116,7 +113,15 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg tracking-tight leading-tight">Sistem Penjana e-RPH Harian</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-lg tracking-tight leading-tight">Sistem Penjana e-RPH Harian</h1>
+                        <span id="unsaved-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 animate-pulse">
+                            ● Belum Disimpan
+                        </span>
+                        <span id="saved-badge" class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            ✓ Tersimpan
+                        </span>
+                    </div>
                     <p class="text-xs text-slate-400">Pantas • Mesra Cetakan A4 • Simpanan Automatik</p>
                 </div>
             </div>
@@ -145,6 +150,10 @@
                 <button onclick="printOrSavePdf()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     Cetak / Simpan PDF
+                </button>
+                <button onclick="requestExitSystem()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition" title="Keluar dari sistem dengan semakan simpanan">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Keluar Sistem
                 </button>
             </div>
         </div>
@@ -203,7 +212,6 @@
                     </div>
                 </div>
 
-                <!-- Maklumat Guru, Minggu, Tarikh, Hari, Kelas & Masa -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
@@ -704,7 +712,6 @@
             </div>
 
             <div class="p-6 overflow-y-auto space-y-5 flex-1">
-                <!-- Penapis Subjek & Kelas -->
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                     <div class="flex flex-wrap items-center gap-2 flex-1">
                         <label class="text-xs font-bold text-slate-700">Subjek:</label>
@@ -771,167 +778,278 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
+            <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-slate-600 font-medium">Sandaran &amp; Pemulihan Penuh (DSKP + Rekod + Profil):</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadFullSystemBackup()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-2xs transition">
+                        ⬇ Muat Turun Backup Penuh
+                    </button>
+                    <label class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg cursor-pointer transition">
+                        ⬆ Pulih Backup (.json)
+                        <input type="file" accept=".json" class="hidden" onchange="restoreFullSystemBackup(event)">
+                    </label>
+                </div>
+            </div>
             <div id="rekod-list-container" class="p-6 overflow-y-auto space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: INGATAN SIMPAN DATA & MUAT TURUN BACKUP SEBELUM KELUAR SISTEM -->
+    <div id="modal-exit-confirm" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-amber-50 border-b border-amber-200 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <div>
+                    <h3 id="exit-modal-title" class="font-bold text-base text-slate-900">Ingatan Sandaran Data (Backup) Sebelum Keluar</h3>
+                    <p id="exit-modal-subtitle" class="text-xs text-slate-600">Pastikan salinan data dimuat turun sebagai langkah keselamatan.</p>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="exit-unsaved-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+                    ⚠️ <strong>Perhatian:</strong> Terdapat perubahan pada borang e-RPH atau penambahan aktiviti semasa yang <strong>belum disimpan</strong>.
+                </div>
+
+                <p class="text-sm text-slate-700 leading-relaxed">
+                    Data dalam aplikasi web ini disimpan di dalam storan pelayar peranti semasa. Sebelum keluar, anda amat digalakkan untuk <strong>memuat turun fail salinan sandaran penuh (.json)</strong> bagi kegunaan semula di komputer/pelayar lain atau sebagai <em>backup</em> sekiranya berlaku masalah sistem.
+                </p>
+
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                    <p class="font-semibold text-slate-800">Kandungan Salinan Backup Penuh:</p>
+                    <p id="exit-summary-subjek">• Subjek Semasa: -</p>
+                    <p id="exit-summary-tarikh">• Tarikh &amp; Kelas: -</p>
+                    <p id="exit-summary-counts">• Rekod e-RPH &amp; Pangkalan Data DSKP Lengkap</p>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-1">
+                    <button type="button" onclick="saveBackupAndExitSystem()" class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <span>💾 Simpan Rekod, Muat Turun Backup (.json) &amp; Keluar</span>
+                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="saveAndExitSystem()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">
+                            ✓ Simpan Rekod Sahaja &amp; Keluar
+                        </button>
+                        <button type="button" onclick="confirmExitWithoutSave()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-xl transition">
+                            Keluar Tanpa Backup
+                        </button>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-exit-confirm')" class="w-full px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl transition">
+                        Batal &amp; Kembali ke Borang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKRIN TAMAT SESI (KELUAR SISTEM) -->
+    <div id="screen-exited" class="no-print hidden fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center space-y-5">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="space-y-1.5">
+                <h2 class="text-xl font-bold text-slate-900">Anda Telah Keluar dari Sistem</h2>
+                <p class="text-sm text-slate-600">Semua rekod e-RPH yang disimpan serta pangkalan data DSKP anda telah disimpan dengan selamat di dalam pelayar ini.</p>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                <p>Jumlah Rekod e-RPH Tersimpan: <strong id="exited-record-total" class="text-slate-900">0</strong> rekod</p>
+                <p>Jumlah Entri SK DSKP: <strong id="exited-dskp-total" class="text-slate-900">0</strong> entri</p>
+                <p id="exited-backup-status" class="pt-1 font-semibold text-blue-700"></p>
+            </div>
+            <div class="space-y-2">
+                <button type="button" onclick="downloadFullSystemBackup()" class="w-full py-2.5 px-5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold rounded-xl transition">
+                    ⬇ Muat Turun Fail Backup Penuh (.json) Sekarang
+                </button>
+                <button type="button" onclick="reenterSystem()" class="w-full py-2.5 px-5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md transition">
+                    Masuk Semula ke Sistem e-RPH
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
         // ==========================================
-        // 1. PANGKALAN DATA DSKP LALAI & PEMBOLEHUBAH GLOBAL
+        // 1. PANGKALAN DATA ASAS DSKP & PILIHAN TETAP
         // ==========================================
         const DEFAULT_DSKP = [
             {
-                id: 'pj1-1',
-                subjek: 'Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1',
-                tema: 'Bidang Kemahiran: Gimnastik Asas',
-                sk: '1.1 Melakukan kemahiran lantunan dan layangan di atas trampolin.',
+                subjek: "Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1",
+                tema: "Bidang Kemahiran: Gimnastik Asas",
+                sk: "1.1 Melakukan kemahiran lantunan dan layangan di atas trampolin.",
                 sp: [
-                    '1.1.1 Membuat bentuk badan tuck, pike dan straddle semasa layangan di atas trampolin.',
-                    '1.1.2 Melakukan pelbagai putaran semasa melakukan layangan di atas trampolin.',
-                    '1.1.3 Mereka cipta rutin pergerakan berdasarkan kemahiran lantunan, putaran dan bentuk badan di atas trampolin.',
-                    '1.1.4 Melakukan persembahan rutin yang telah direka cipta.'
+                    "1.1.1 Membuat bentuk badan tuck, pike dan straddle semasa layangan di atas trampolin.",
+                    "1.1.2 Melakukan pelbagai putaran semasa melakukan layangan di atas trampolin.",
+                    "1.1.3 Mereka cipta rutin pergerakan berdasarkan kemahiran lantunan, putaran dan bentuk badan di atas trampolin.",
+                    "1.1.4 Melakukan persembahan rutin yang telah direka cipta."
                 ]
             },
             {
-                id: 'pj1-2',
-                subjek: 'Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1',
-                tema: 'Bidang Kemahiran: Kategori Serangan - Bola Sepak',
-                sk: '1.3 Melakukan kemahiran asas bola sepak dengan lakuan yang betul.',
+                subjek: "Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1",
+                tema: "Bidang Kemahiran: Kategori Serangan - Bola Sepak",
+                sk: "1.3 Melakukan kemahiran asas bola sepak dengan lakuan yang betul.",
                 sp: [
-                    '1.3.1 Melakukan kemahiran menghantar bola secara leret, lambung dan menanduk dalam situasi permainan.',
-                    '1.3.2 Melakukan kemahiran menyerkap bola leret dan bola tinggi dalam situasi permainan.',
-                    '1.3.3 Melakukan kemahiran mengelecek bola dalam situasi permainan.'
+                    "1.3.1 Melakukan kemahiran menghantar bola secara leret, lambung dan menanduk dalam situasi permainan.",
+                    "1.3.2 Melakukan kemahiran menyerkap bola leret dan bola tinggi dalam situasi permainan.",
+                    "1.3.3 Melakukan kemahiran mengelecek bola dalam situasi permainan."
                 ]
             },
             {
-                id: 'pk1-1',
-                subjek: 'Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1',
-                tema: 'Pendidikan Kesihatan: 1.0 Kesihatan Diri dan Reproduktif',
-                sk: '1.1 Kemahiran membuat keputusan dalam konteks kesihatan diri dan reproduktif',
+                subjek: "Asas Sains Komputer Tingkatan 2",
+                tema: "1.0 Perwakilan Data",
+                sk: "1.1 Sistem Nombor Perlapanan",
                 sp: [
-                    '1.1.1 Mengetahui maksud perkembangan seksual sekunder dari aspek fizikal.',
-                    '1.1.2 Mengaplikasikan cara mengurus perkembangan seksual sekunder dari aspek fizikal.'
+                    "1.1.1 Membezakan nombor perlapanan dan nombor perpuluhan.",
+                    "1.1.2 Menukar nombor: (i) perpuluhan kepada nombor perlapanan. (ii) perlapanan kepada nombor perpuluhan.",
+                    "1.1.3 Menukar pengekodan ASCII kepada nombor perlapanan berdasarkan aksara yang diberi."
                 ]
             },
             {
-                id: 'bm4-1',
-                subjek: 'Bahasa Melayu Tahun 4',
-                tema: 'Tema 1: Kemasyarakatan',
-                sk: '1.1 Mendengar dan memberikan respons semasa berkomunikasi dalam situasi formal dan tidak formal.',
+                subjek: "Asas Sains Komputer Tingkatan 3",
+                tema: "4.0 Kod Arahan",
+                sk: "4.1 Pangkalan Data dan SQL",
                 sp: [
-                    '1.1.1 Mendengar, mengecam sebutan, dan menyebut sesuatu yang diujarkan semula dalam situasi tidak formal.',
-                    '1.1.2 Mendengar, memahami dan memberikan respons terhadap ujaran yang terdapat dalam situasi tidak formal.'
+                    "4.1.1 Menerangkan maksud dan penggunaan: (i) Pangkalan Data (ii) Structured Query Language (SQL)",
+                    "4.1.2 Menyenaraikan entiti dan atribut berdasarkan situasi dalam suatu masalah."
                 ]
             }
         ];
 
-        const EMK_OPTIONS = ['Bahasa', 'Kelestarian Alam Sekitar', 'Nilai Murni', 'Sains dan Teknologi', 'Patriotisme', 'Kreativiti dan Inovasi', 'Keusahawanan', 'TMK', 'Kelestarian Global', 'Pendidikan Kewangan'];
-        const NILAI_OPTIONS = ['Kerjasama', 'Berdikari', 'Hormat-menghormati', 'Kasih Sayang', 'Kejujuran', 'Kerajinan', 'Keberanian', 'Rasional', 'Kesederhanaan', 'Kebersihan Fizikal & Mental'];
-        const BBM_OPTIONS = ['Buku Teks', 'Lembaran Kerja', 'Slaid / LCD', 'Video / Audio', 'Kad Imbasan', 'Peralatan Sukan', 'Peta Pemikiran i-Think', 'Peranti / Chromebook'];
-        const TP_OPTIONS = ['TP 1', 'TP 2', 'TP 3', 'TP 4', 'TP 5', 'TP 6'];
+        const EMK_OPTIONS = ["Bahasa", "Kelestarian Alam Sekitar", "Nilai Murni", "Sains & Teknologi", "Patriotisme", "Kreativiti & Inovasi", "Keusahawanan", "TMK", "Kelestarian Global", "Pendidikan Kewangan"];
+        const NILAI_OPTIONS = ["Kerjasama", "Berdikari", "Hormat-menghormati", "Bertanggungjawab", "Keyakinan", "Kejujuran", "Keselamatan", "Kasih Sayang", "Disiplin", "Rasional"];
+        const BBM_OPTIONS = ["Buku Teks", "Slaid / LCD", "Lembaran Kerja", "Kad Imbasan", "Komputer / Peranti", "Alatan Sukan / Kon", "Video / Audio", "Papan Putih", "Carta / Peta i-Think"];
+        const TP_OPTIONS = ["TP 1", "TP 2", "TP 3", "TP 4", "TP 5", "TP 6"];
+
+        const NAMA_HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+        const NAMA_BULAN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
 
         let dskpData = [];
         let savedRecords = [];
-        let schoolLogoBase64 = '';
+        let schoolLogoBase64 = "";
         let schoolLogoSize = 60;
+        let hasUnsavedChanges = false;
 
         // ==========================================
-        // 2. PEMULAAN APLIKASI & MUAT DATA SIMPANAN
+        // 2. INISIALISASI & SIMPANAN LOKAL
         // ==========================================
         document.addEventListener('DOMContentLoaded', async () => {
-            renderCheckboxGroup('group-emk', 'emk', EMK_OPTIONS, ['Nilai Murni', 'Kreativiti dan Inovasi']);
-            renderCheckboxGroup('group-nilai', 'nilai', NILAI_OPTIONS, ['Kerjasama']);
-            renderCheckboxGroup('group-bbm', 'bbm', BBM_OPTIONS, ['Buku Teks', 'Peralatan Sukan']);
-            renderCheckboxGroup('group-tp', 'tp', TP_OPTIONS, ['TP 3', 'TP 4']);
-
             loadLocalData();
+            initDateAndDay();
+            renderChipGroup('group-emk', EMK_OPTIONS, ["Nilai Murni", "TMK"]);
+            renderChipGroup('group-nilai', NILAI_OPTIONS, ["Kerjasama", "Bertanggungjawab"]);
+            renderChipGroup('group-bbm', BBM_OPTIONS, ["Buku Teks", "Papan Putih"]);
+            renderChipGroup('group-tp', TP_OPTIONS, ["TP 3", "TP 4"]);
+
             await tryAutoFetchExternalJson();
 
             populateSubjekDropdown();
-            initDateAndDay();
             attachRealtimeListeners();
+            updateAiAchievementBadge();
             updateRecordCounter();
             updateDskpIndicators();
-            updateAiAchievementBadge();
             updatePreview();
+            markAsSavedState();
+
+            window.addEventListener('beforeunload', (e) => {
+                if (hasUnsavedChanges) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
         });
 
-        function normalizeDskpArray(arr) {
-            return arr.map((item, idx) => ({
-                id: item.id || ('dskp-' + idx + '-' + Date.now()),
-                subjek: item.subjek || 'Subjek Umum',
-                tema: item.tema || 'Tema Umum',
-                sk: item.sk || '-',
-                sp: Array.isArray(item.sp) ? item.sp : (item.sp ? [item.sp] : [])
-            }));
-        }
-
         function loadLocalData() {
-            try {
-                const storedDskp = localStorage.getItem('erph_dskp_data');
-                dskpData = storedDskp ? normalizeDskpArray(JSON.parse(storedDskp)) : normalizeDskpArray(DEFAULT_DSKP);
-            } catch (e) {
-                dskpData = normalizeDskpArray(DEFAULT_DSKP);
+            const storedDskp = localStorage.getItem('erph_dskp_data');
+            if (storedDskp) {
+                try {
+                    const parsed = JSON.parse(storedDskp);
+                    dskpData = Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(DEFAULT_DSKP));
+                } catch (e) {
+                    dskpData = JSON.parse(JSON.stringify(DEFAULT_DSKP));
+                }
+            } else {
+                dskpData = JSON.parse(JSON.stringify(DEFAULT_DSKP));
             }
 
-            try {
-                const storedRecords = localStorage.getItem('erph_saved_records');
-                savedRecords = storedRecords ? JSON.parse(storedRecords) : [];
-            } catch (e) {
-                savedRecords = [];
+            const storedRecords = localStorage.getItem('erph_saved_records');
+            if (storedRecords) {
+                try {
+                    const parsedRec = JSON.parse(storedRecords);
+                    savedRecords = Array.isArray(parsedRec) ? parsedRec : [];
+                } catch (e) {
+                    savedRecords = [];
+                }
             }
 
-            // Pulihkan profil guru, sekolah, kelas dan logo sekolah
-            const savedSekolah = localStorage.getItem('erph_sekolah');
-            const savedGuru = localStorage.getItem('erph_guru');
-            const savedMinggu = localStorage.getItem('erph_minggu');
-            const savedKelas = localStorage.getItem('erph_kelas');
-            const savedLogo = localStorage.getItem('erph_school_logo');
-            const savedLogoSize = localStorage.getItem('erph_school_logo_size');
+            const fields = [
+                { id: 'in-sekolah', key: 'erph_sekolah', def: 'SMK TAMAN SRI MUDA' },
+                { id: 'in-guru', key: 'erph_guru', def: 'Cikgu Ahmad bin Ali' },
+                { id: 'in-minggu', key: 'erph_minggu', def: 'Minggu 1' },
+                { id: 'in-kelas', key: 'erph_kelas', def: '1 Bestari' }
+            ];
+            fields.forEach(f => {
+                const el = document.getElementById(f.id);
+                if (el) el.value = localStorage.getItem(f.key) || f.def;
+            });
 
-            if (savedSekolah) document.getElementById('in-sekolah').value = savedSekolah;
-            if (savedGuru) document.getElementById('in-guru').value = savedGuru;
-            if (savedMinggu) document.getElementById('in-minggu').value = savedMinggu;
-            if (savedKelas) document.getElementById('in-kelas').value = savedKelas;
-
-            if (savedLogoSize) {
-                schoolLogoSize = parseInt(savedLogoSize, 10) || 60;
-                const sizeSel = document.getElementById('sel-logo-size');
-                if (sizeSel) sizeSel.value = String(schoolLogoSize);
-            }
-            if (savedLogo) {
-                schoolLogoBase64 = savedLogo;
-                applyLogoToUI();
-            }
+            schoolLogoBase64 = localStorage.getItem('erph_school_logo') || '';
+            schoolLogoSize = parseInt(localStorage.getItem('erph_school_logo_size') || '60', 10);
+            const sizeSel = document.getElementById('sel-logo-size');
+            if (sizeSel) sizeSel.value = String(schoolLogoSize);
+            applySchoolLogoUI();
         }
 
         async function tryAutoFetchExternalJson() {
             if (localStorage.getItem('erph_dskp_data')) return;
-            try {
-                const res = await fetch('dskp-kssm-pjpk-tingkatan-1-hingga-5.json');
-                if (res.ok) {
-                    const json = await res.json();
-                    if (Array.isArray(json) && json.length > 0) {
-                        dskpData = normalizeDskpArray(json);
-                        localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            const candidateFiles = [
+                'dskp-kssm-pjpk-ask-semua-tingkatan.json',
+                'dskp-kssm-pjpk-tingkatan-1-hingga-5.json'
+            ];
+            for (const fname of candidateFiles) {
+                try {
+                    const res = await fetch(fname);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length > 0) {
+                            dskpData = data;
+                            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                            break;
+                        }
                     }
+                } catch (err) {
+                    // Abaikan jika dibuka secara fail tempatan
                 }
-            } catch (err) {
-                // Abaikan jika dibuka terus tanpa pelayan web
             }
         }
 
+        function markAsUnsavedState() {
+            hasUnsavedChanges = true;
+            const unsavedEl = document.getElementById('unsaved-badge');
+            const savedEl = document.getElementById('saved-badge');
+            if (unsavedEl) unsavedEl.classList.remove('hidden');
+            if (savedEl) savedEl.classList.add('hidden');
+        }
+
+        function markAsSavedState() {
+            hasUnsavedChanges = false;
+            const unsavedEl = document.getElementById('unsaved-badge');
+            const savedEl = document.getElementById('saved-badge');
+            if (unsavedEl) unsavedEl.classList.add('hidden');
+            if (savedEl) savedEl.classList.remove('hidden');
+        }
+
         // ==========================================
-        // 3. PENGURUSAN LOGO SEKOLAH
+        // 3. LOGO SEKOLAH & TARIKH
         // ==========================================
         function handleLogoUpload(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
+                    const canvas = document.createElement('canvas');
                     const maxDim = 240;
                     let w = img.width;
                     let h = img.height;
@@ -944,450 +1062,521 @@
                             h = maxDim;
                         }
                     }
-                    const canvas = document.createElement('canvas');
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-
                     schoolLogoBase64 = canvas.toDataURL('image/png');
                     localStorage.setItem('erph_school_logo', schoolLogoBase64);
-                    applyLogoToUI();
+                    applySchoolLogoUI();
+                    markAsUnsavedState();
                     showToast('Logo sekolah berjaya dimuat naik dan disimpan.');
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
+            event.target.value = '';
         }
 
         function changeLogoSize() {
-            schoolLogoSize = parseInt(document.getElementById('sel-logo-size').value, 10) || 60;
+            const sel = document.getElementById('sel-logo-size');
+            schoolLogoSize = parseInt(sel.value || '60', 10);
             localStorage.setItem('erph_school_logo_size', String(schoolLogoSize));
-            applyLogoToUI();
+            applySchoolLogoUI();
+            markAsUnsavedState();
         }
 
         function removeSchoolLogo() {
             schoolLogoBase64 = '';
             localStorage.removeItem('erph_school_logo');
-            const fileIn = document.getElementById('in-logo-file');
-            if (fileIn) fileIn.value = '';
-            applyLogoToUI();
+            applySchoolLogoUI();
+            markAsUnsavedState();
             showToast('Logo sekolah telah dipadam.');
         }
 
-        function applyLogoToUI() {
+        function applySchoolLogoUI() {
             const miniImg = document.getElementById('mini-logo-img');
-            const miniPlaceholder = document.getElementById('mini-logo-placeholder');
+            const miniPh = document.getElementById('mini-logo-placeholder');
             const btnRemove = document.getElementById('btn-remove-logo');
-            const prevWrapper = document.getElementById('prev-logo-wrapper');
+            const prevWrap = document.getElementById('prev-logo-wrapper');
             const prevImg = document.getElementById('prev-logo-img');
 
             if (schoolLogoBase64) {
-                miniImg.src = schoolLogoBase64;
-                miniImg.classList.remove('hidden');
-                miniPlaceholder.classList.add('hidden');
-                btnRemove.classList.remove('hidden');
-
-                prevImg.src = schoolLogoBase64;
-                prevImg.style.height = schoolLogoSize + 'px';
-                prevWrapper.classList.remove('hidden');
+                if (miniImg) { miniImg.src = schoolLogoBase64; miniImg.classList.remove('hidden'); }
+                if (miniPh) miniPh.classList.add('hidden');
+                if (btnRemove) btnRemove.classList.remove('hidden');
+                if (prevWrap) prevWrap.classList.remove('hidden');
+                if (prevImg) {
+                    prevImg.src = schoolLogoBase64;
+                    prevImg.style.height = `${schoolLogoSize}px`;
+                }
             } else {
-                miniImg.src = '';
-                miniImg.classList.add('hidden');
-                miniPlaceholder.classList.remove('hidden');
-                btnRemove.classList.add('hidden');
-
-                prevImg.src = '';
-                prevWrapper.classList.add('hidden');
+                if (miniImg) { miniImg.src = ''; miniImg.classList.add('hidden'); }
+                if (miniPh) miniPh.classList.remove('hidden');
+                if (btnRemove) btnRemove.classList.add('hidden');
+                if (prevWrap) prevWrap.classList.add('hidden');
+                if (prevImg) prevImg.src = '';
             }
         }
 
+        function initDateAndDay() {
+            const tarikhInput = document.getElementById('in-tarikh');
+            if (!tarikhInput.value) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                tarikhInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+            updateDayFromDate();
+        }
+
+        function updateDayFromDate() {
+            const val = document.getElementById('in-tarikh').value;
+            const hariInput = document.getElementById('in-hari');
+            if (!val) {
+                hariInput.value = '';
+                return;
+            }
+            const parts = val.split('-');
+            const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            hariInput.value = NAMA_HARI[dt.getDay()] || '';
+        }
+
+        function formatDateMalay(isoStr) {
+            if (!isoStr) return '-';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            const day = parseInt(parts[2], 10);
+            const month = NAMA_BULAN[parseInt(parts[1], 10) - 1] || parts[1];
+            return `${day} ${month} ${parts[0]}`;
+        }
+
         // ==========================================
-        // 4. DROPDOWN DSKP BERTINGKAT & CHECKBOX
+        // 4. DROPDOWN DSKP BERTINGKAT & PILIHAN SP
         // ==========================================
         function populateSubjekDropdown() {
             const selSubjek = document.getElementById('sel-subjek');
-            const prevValue = selSubjek.value;
-            const subjekList = [...new Set(dskpData.map(item => item.subjek))];
+            const currentVal = selSubjek.value;
+            const subjects = [...new Set(dskpData.map(item => item.subjek))];
 
-            if (subjekList.length === 0) {
-                selSubjek.innerHTML = '<option value="">-- Tiada Data DSKP (Sila Muat Naik JSON) --</option>';
-            } else {
-                selSubjek.innerHTML = subjekList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-                if (prevValue && subjekList.includes(prevValue)) {
-                    selSubjek.value = prevValue;
-                }
+            selSubjek.innerHTML = '';
+            if (subjects.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '-- Tiada Data DSKP (Klik Urus Data DSKP) --';
+                selSubjek.appendChild(opt);
+                populateTemaDropdown();
+                return;
+            }
+
+            subjects.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = s;
+                selSubjek.appendChild(opt);
+            });
+
+            if (subjects.includes(currentVal)) {
+                selSubjek.value = currentVal;
             }
             populateTemaDropdown();
             updateDskpIndicators();
         }
 
         function populateTemaDropdown() {
-            const currentSubjek = document.getElementById('sel-subjek').value;
+            const subjek = document.getElementById('sel-subjek').value;
             const selTema = document.getElementById('sel-tema');
-            const temaList = [...new Set(dskpData.filter(i => i.subjek === currentSubjek).map(i => i.tema))];
-            selTema.innerHTML = temaList.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+            const currentVal = selTema.value;
+            const temas = [...new Set(dskpData.filter(d => d.subjek === subjek).map(d => d.tema))];
+
+            selTema.innerHTML = '';
+            if (temas.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '-- Tiada Tema --';
+                selTema.appendChild(opt);
+                populateSkDropdown();
+                return;
+            }
+
+            temas.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                selTema.appendChild(opt);
+            });
+
+            if (temas.includes(currentVal)) {
+                selTema.value = currentVal;
+            }
             populateSkDropdown();
         }
 
         function populateSkDropdown() {
-            const currentSubjek = document.getElementById('sel-subjek').value;
-            const currentTema = document.getElementById('sel-tema').value;
+            const subjek = document.getElementById('sel-subjek').value;
+            const tema = document.getElementById('sel-tema').value;
             const selSk = document.getElementById('sel-sk');
-            const skList = [...new Set(dskpData.filter(i => i.subjek === currentSubjek && i.tema === currentTema).map(i => i.sk))];
-            selSk.innerHTML = skList.map(sk => `<option value="${escapeHtml(sk)}">${escapeHtml(sk)}</option>`).join('');
+            const currentVal = selSk.value;
+            const skList = dskpData.filter(d => d.subjek === subjek && d.tema === tema).map(d => d.sk);
+
+            selSk.innerHTML = '';
+            if (skList.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '-- Tiada Standard Kandungan --';
+                selSk.appendChild(opt);
+                populateSpDropdown();
+                return;
+            }
+
+            skList.forEach(sk => {
+                const opt = document.createElement('option');
+                opt.value = sk;
+                opt.textContent = sk;
+                selSk.appendChild(opt);
+            });
+
+            if (skList.includes(currentVal)) {
+                selSk.value = currentVal;
+            }
             populateSpDropdown();
         }
 
         function populateSpDropdown() {
-            const currentSubjek = document.getElementById('sel-subjek').value;
-            const currentTema = document.getElementById('sel-tema').value;
-            const currentSk = document.getElementById('sel-sk').value;
+            const subjek = document.getElementById('sel-subjek').value;
+            const tema = document.getElementById('sel-tema').value;
+            const sk = document.getElementById('sel-sk').value;
             const container = document.getElementById('sp-checkbox-container');
 
-            const matches = dskpData.filter(i => i.subjek === currentSubjek && i.tema === currentTema && i.sk === currentSk);
-            const spList = matches.flatMap(m => Array.isArray(m.sp) ? m.sp : (m.sp ? [m.sp] : []));
+            const entry = dskpData.find(d => d.subjek === subjek && d.tema === tema && d.sk === sk);
+            const spList = entry && Array.isArray(entry.sp) ? entry.sp : [];
+            const completedSpSet = getCompletedSpSetForSubject(subjek);
 
-            if (matches.length === 0) {
-                container.innerHTML = '<p class="text-slate-400 italic">Tiada SP ditemui.</p>';
-            } else {
-                const currentSubjekRecs = savedRecords.filter(r => r.subjek === currentSubjek);
-                const doneSpSet = new Set(currentSubjekRecs.flatMap(r => Array.isArray(r.sp) ? r.sp : [r.sp]));
-
-                container.innerHTML = spList.map((spText, index) => {
-                    const isDone = doneSpSet.has(spText);
-                    const badgeHtml = isDone
-                        ? `<span class="inline-block ml-1.5 px-1.5 py-0.2 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded">✓ Selesai</span>`
-                        : `<span class="inline-block ml-1.5 px-1.5 py-0.2 bg-slate-100 text-slate-500 text-[10px] font-medium rounded">Belum</span>`;
-                    return `
-                        <label class="flex items-start gap-2 cursor-pointer hover:bg-slate-50 p-1 rounded">
-                            <input type="checkbox" name="sp-item" value="${escapeHtml(spText)}" ${index === 0 ? 'checked' : ''} onchange="updatePreview()" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
-                            <span class="text-slate-700 leading-snug">${escapeHtml(spText)}${badgeHtml}</span>
-                        </label>
-                    `;
-                }).join('');
+            container.innerHTML = '';
+            if (spList.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 italic">Tiada Standard Pembelajaran disenaraikan.</p>';
+                updatePreview();
+                return;
             }
+
+            spList.forEach((spText, idx) => {
+                const isDone = completedSpSet.has(spText.trim());
+                const label = document.createElement('label');
+                label.className = 'flex items-start gap-2 p-1.5 rounded-md hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition';
+                label.innerHTML = `
+                    <input type="checkbox" class="sp-checkbox mt-0.5 rounded text-blue-600 focus:ring-blue-500" value="${escapeHtml(spText)}" ${idx === 0 ? 'checked' : ''}>
+                    <span class="flex-1 text-slate-700 leading-snug">${escapeHtml(spText)}</span>
+                    <span class="shrink-0 px-1.5 py-0.5 text-[10px] font-semibold rounded ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                        ${isDone ? '✓ Selesai' : 'Belum'}
+                    </span>
+                `;
+                const cb = label.querySelector('input');
+                cb.addEventListener('change', () => {
+                    markAsUnsavedState();
+                    updatePreview();
+                });
+                container.appendChild(label);
+            });
+
             updatePreview();
         }
 
         function getSelectedSpList() {
-            return Array.from(document.querySelectorAll('input[name="sp-item"]:checked')).map(cb => cb.value);
+            return Array.from(document.querySelectorAll('.sp-checkbox:checked')).map(cb => cb.value);
         }
 
-        function renderCheckboxGroup(containerId, name, options, defaultChecked = []) {
+        function renderChipGroup(containerId, items, defaultChecked = []) {
             const container = document.getElementById(containerId);
             if (!container) return;
-            container.innerHTML = options.map(opt => {
-                const isChecked = defaultChecked.includes(opt) ? 'checked' : '';
-                return `
-                    <label class="cursor-pointer select-none">
-                        <input type="checkbox" name="${name}" value="${escapeHtml(opt)}" ${isChecked} onchange="updatePreview()" class="peer hidden">
-                        <span class="inline-block px-2.5 py-1 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
-                            ${escapeHtml(opt)}
-                        </span>
-                    </label>
+            container.innerHTML = '';
+            items.forEach(item => {
+                const isChecked = defaultChecked.includes(item);
+                const label = document.createElement('label');
+                label.className = 'cursor-pointer select-none';
+                label.innerHTML = `
+                    <input type="checkbox" value="${escapeHtml(item)}" ${isChecked ? 'checked' : ''} class="peer hidden">
+                    <span class="inline-block px-2.5 py-1 text-xs font-medium rounded-full border border-slate-300 bg-white text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                        ${escapeHtml(item)}
+                    </span>
                 `;
-            }).join('');
+                label.querySelector('input').addEventListener('change', () => {
+                    markAsUnsavedState();
+                    updatePreview();
+                });
+                container.appendChild(label);
+            });
         }
 
-        function getCheckedValues(name) {
-            const checked = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
-            return checked.length > 0 ? checked.join(', ') : '-';
+        function getCheckedChips(containerId) {
+            return Array.from(document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)).map(cb => cb.value);
         }
 
         // ==========================================
-        // 5. PENJANA OBJEKTIF, AKTIVITI & REFLEKSI AI
+        // 5. PENJANA PINTAR (OBJEKTIF, AKTIVITI AI < 30m & REFLEKSI AI)
         // ==========================================
         function generateAutoObjective() {
-            const sps = getSelectedSpList();
-            if (sps.length === 0) {
-                showToast('Sila tandakan sekurang-kurangnya satu Standard Pembelajaran (SP).', 'error');
-                return;
-            }
-            const cleanObjectives = sps.map((sp, i) => {
-                const textWithoutCode = sp.replace(/^\d+(\.\d+)*\s*/, '').trim();
-                const formatted = textWithoutCode.charAt(0).toLowerCase() + textWithoutCode.slice(1);
-                return `${i + 1}. ${formatted}`;
-            });
-            document.getElementById('in-objektif').value = `Pada akhir pengajaran dan pembelajaran, murid dapat:\n${cleanObjectives.join('\n')}`;
-            updatePreview();
-            showToast('Objektif pembelajaran dijana daripada SP yang dipilih.');
-        }
-
-        function insertPak21Template() {
-            const tema = document.getElementById('sel-tema').value || 'topik hari ini';
-            const template = `Set Induksi (5 minit):\n- Guru menayangkan rangsangan visual/demonstrasi ringkas berkaitan ${tema} dan bersoal jawab dengan murid.\n\nLangkah 1 - Penerokaan (15 minit):\n- Guru menerangkan konsep asas, teknik lakuan yang betul serta aspek keselamatan.\n- Murid melakukan aktiviti latih tubi berpandu secara berpasangan.\n\nLangkah 2 - Aplikasi PAK-21 (25 minit):\n- Murid dibahagikan kepada kumpulan kecil untuk melaksanakan aktiviti kolaboratif / permainan kecil.\n- Guru membimbing kumpulan dan menilai tahap penguasaan murid (PBD).\n\nPenutup (15 minit):\n- Aktiviti gerak kendur (cooling down) dan rumusan isi pelajaran bersama murid.`;
-            document.getElementById('in-aktiviti').value = template;
-            updatePreview();
-            showToast('Templat aktiviti PAK-21 (60 minit) dimasukkan.');
-        }
-
-        function generateSmartAiActivity() {
-            const sps = getSelectedSpList();
-            if (sps.length === 0) {
+            const spList = getSelectedSpList();
+            if (spList.length === 0) {
                 showToast('Sila tandakan sekurang-kurangnya satu Standard Pembelajaran (SP) dahulu.', 'error');
                 return;
             }
+            const formatted = spList.map((sp, i) => {
+                const cleanText = sp.replace(/^\d+(\.\d+)*\s*/, '').trim();
+                const lowerFirst = cleanText.charAt(0).toLowerCase() + cleanText.slice(1);
+                return `${i + 1}. ${lowerFirst}`;
+            }).join('\n');
 
-            const subjek = document.getElementById('sel-subjek').value || '';
-            const tema = document.getElementById('sel-tema').value || 'tajuk hari ini';
-            const sk = document.getElementById('sel-sk').value || '';
-            const duration = parseInt(document.getElementById('sel-ai-duration').value, 10) || 25;
-            const method = document.getElementById('sel-ai-method').value;
-
-            const cleanSps = sps.map(sp => sp.replace(/^\d+(\.\d+)*\s*/, '').trim());
-            const fokusUtama = cleanSps.join(' serta ');
-            const fokusRingkas = cleanSps[0].charAt(0).toLowerCase() + cleanSps[0].slice(1);
-
-            const timeSplits = {
-                15: { induksi: 2, demo: 4, amali: 7, rumusan: 2 },
-                20: { induksi: 3, demo: 5, amali: 9, rumusan: 3 },
-                25: { induksi: 3, demo: 6, amali: 12, rumusan: 4 },
-                30: { induksi: 4, demo: 7, amali: 14, rumusan: 5 }
-            };
-            const { induksi: tInduksi, demo: tDemo, amali: tAmali, rumusan: tRumusan } = timeSplits[duration] || timeSplits[25];
-
-            const gabunganTeks = `${subjek} ${tema} ${sk} ${fokusUtama}`.toLowerCase();
-            const isPhysicalOrPractical = /(kemahiran|melakukan|gimnastik|trampolin|tarian|bola|sepak|jaring|tampar|badminton|baling|ragbi|takraw|kriket|keranjang|hoki|pingpong|tenis|sofbol|olahraga|lari|lompat|lontar|rejam|rekreasi|senaman|aerobik|kelenturan|otot|segak|hambur|melombol)/.test(gabunganTeks);
-
-            let modeTerpilih = method;
-            if (modeTerpilih === 'auto') {
-                modeTerpilih = isPhysicalOrPractical ? 'amali' : 'perbincangan';
-            }
-
-            let langkahAktiviti = '';
-
-            if (modeTerpilih === 'amali') {
-                langkahAktiviti =
-`1. Permulaan & Keselamatan (${tInduksi} minit):
-- Guru menunjukkan demonstrasi pantas dan memastikan kesediaan keselamatan murid berkaitan ${tema}.
-
-2. Penerokaan Teknik Asas (${tDemo} minit):
-- Guru menerangkan butiran lakuan utama bagi ${fokusRingkas} secara ringkas dan jelas.
-
-3. Latih Tubi Praktikal Berpasangan (${tAmali} minit):
-- Murid melakukan aktiviti latih tubi mudah secara berpasangan/kumpulan kecil bagi menguasai ${fokusUtama} menggunakan peralatan minimum di kawasan terhad.
-- Guru memantau dan memberi maklum balas pembetulan serta-merta (PBD).
-
-4. Penutup & Rumusan Pantas (${tRumusan} minit):
-- Aktiviti menyejukkan badan ringkas dan soal jawab 2 soalan semakan kefahaman murid.`;
-            } else if (modeTerpilih === 'kumpulan') {
-                langkahAktiviti =
-`1. Cetusan Idea Pantas (${tInduksi} minit):
-- Guru memaparkan satu persoalan/contoh visual berkaitan ${tema} untuk menarik tumpuan murid.
-
-2. Taklimat Tugasan Mikro (${tDemo} minit):
-- Murid dibahagikan kepada kumpulan kecil (3–4 orang) dengan tugasan berfokus kepada ${fokusRingkas}.
-
-3. Aktiviti Stesen / Kolaboratif Pantas (${tAmali} minit):
-- Setiap kumpulan melaksanakan simulasi ringkas atau melengkapkan kad tugasan berkaitan ${fokusUtama} secara bergilir.
-- Wakil kumpulan berkongsi 1 hasil dapatan utama secara lisan (1-Minute Sharing).
-
-4. Penutup & Semakan PBD (${tRumusan} minit):
-- Guru merumuskan isi penting dan membuat semakan penguasaan pantas (isyarat tangan / kuiz lisan).`;
-            } else {
-                langkahAktiviti =
-`1. Set Induksi Ringkas (${tInduksi} minit):
-- Guru mengemukakan situasi harian atau gambar berkaitan ${tema} dan bersoal jawab secara pantas.
-
-2. Penerangan Konsep Teras (${tDemo} minit):
-- Guru menghuraikan perkara asas bagi ${fokusRingkas} menggunakan paparan ringkas / papan putih.
-
-3. Aktiviti Praktikal Think-Pair-Share (${tAmali} minit):
-- Secara berpasangan, murid menganalisis satu contoh kes/situasi mudah dan mencatatkan langkah tindakan bagi ${fokusUtama} pada kertas sebak / buku nota.
-- Beberapa pasangan membentangkan jawapan secara ringkas (30 saat setiap pasangan).
-
-4. Rumusan & Penilaian Pantas (${tRumusan} minit):
-- Guru membuat kesimpulan bersama murid dan merekod tahap penguasaan (PBD).`;
-            }
-
-            const headerInfo = `[Cadangan Aktiviti Mikro AI — Jumlah Masa: ${duration} Minit]\n`;
-            document.getElementById('in-aktiviti').value = headerInfo + langkahAktiviti;
+            document.getElementById('in-objektif').value = `Pada akhir pengajaran dan pembelajaran, murid dapat:\n${formatted}`;
+            markAsUnsavedState();
             updatePreview();
-            showToast(`Cadangan aktiviti praktikal (${duration} minit) berjaya dijana!`);
+            showToast('Objektif pembelajaran berjaya dijana daripada SP pilihan!');
+        }
+
+        function insertPak21Template() {
+            const template = `1. Set Induksi (5 minit):
+- Guru menayangkan rangsangan visual/situasi berkaitan tajuk dan bersoal jawab dengan murid.
+
+2. Langkah 1 - Penerokaan Konsep (15 minit):
+- Guru menerangkan konsep utama berdasarkan Standard Kandungan.
+- Murid mencatat isi penting dan bertanyakan soalan.
+
+3. Langkah 2 - Aktiviti Kumpulan PAK-21 (25 minit):
+- Murid dibahagikan kepada kumpulan kecil untuk melaksanakan tugasan / amali berpandu.
+- Pembentangan ringkas hasil kerja kumpulan (Gallery Walk / Think-Pair-Share).
+
+4. Langkah 3 - Pengukuhan & Pentaksiran (10 minit):
+- Murid melengkapkan latihan pengukuhan / kuiz pantas secara individu.
+
+5. Penutup (5 minit):
+- Rumusan isi pelajaran oleh wakil murid dan guru serta penerapan nilai murni.`;
+            document.getElementById('in-aktiviti').value = template;
+            markAsUnsavedState();
+            updatePreview();
+            showToast('Templat aktiviti 60 minit telah dimasukkan.');
+        }
+
+        function generateSmartAiActivity() {
+            const subjek = document.getElementById('sel-subjek').value || 'Mata Pelajaran';
+            const tema = document.getElementById('sel-tema').value || '';
+            const sk = document.getElementById('sel-sk').value || '';
+            const spList = getSelectedSpList();
+            const duration = parseInt(document.getElementById('sel-ai-duration').value || '25', 10);
+            const method = document.getElementById('sel-ai-method').value || 'auto';
+
+            if (spList.length === 0) {
+                showToast('Sila pilih sekurang-kurangnya satu Standard Pembelajaran (SP) dahulu.', 'error');
+                return;
+            }
+
+            const spFocus = spList.map(s => s.replace(/^\d+(\.\d+)*\s*/, '').trim()).join(' serta ');
+            const isPhysicalOrPractical = /jasmani|sukan|bola|gimnastik|olahraga|rekreasi|tarian|komputer|atur cara|sql|kriptografi|sifer/i.test(`${subjek} ${tema} ${sk}`);
+            const chosenMode = method === 'auto' ? (isPhysicalOrPractical ? 'amali' : 'kumpulan') : method;
+
+            const t1 = Math.max(3, Math.round(duration * 0.15));
+            const t2 = Math.max(4, Math.round(duration * 0.25));
+            const t3 = Math.max(5, Math.round(duration * 0.45));
+            const t4 = Math.max(3, duration - (t1 + t2 + t3));
+
+            let bodySteps = '';
+            if (chosenMode === 'amali') {
+                bodySteps = `1. Permulaan Pantas (${t1} minit):
+- Guru menunjukkan demonstrasi ringkas (1–2 contoh terus) berkaitan fokus: ${spFocus}.
+
+2. Latih Tubi / Amali Terpandu (${t2} minit):
+- Murid melakukan cubaan asas secara berpasangan dengan bimbingan semak rakan sebaya.
+
+3. Aplikasi Praktikal Mikro (${t3} minit):
+- Murid melaksanakan tugasan amali / simulasi berfokus dalam kumpulan kecil mengikut senarai semak kriteria kejayaan.
+
+4. Semakan Segera & Rumusan (${t4} minit):
+- Guru memberi maklum balas serta-merta dan 2 orang murid merumuskan langkah utama yang dikuasai.`;
+            } else if (chosenMode === 'kumpulan') {
+                bodySteps = `1. Pencetus Minda (${t1} minit):
+- Guru mengemukakan 1 soalan situasi sebenar berkaitan "${tema || sk}" untuk mencetuskan idea murid.
+
+2. Penerokaan Pantas (${t2} minit):
+- Guru menerangkan kata kunci utama bagi ${spFocus} menggunakan peta ringkas.
+
+3. Aktiviti Stesen / Kumpulan Kecil (${t3} minit):
+- Dalam kumpulan bertiga, murid menyelesaikan tugasan kad aktiviti dan berkongsi jawapan melalui teknik One-Stay-Three-Stray pantas.
+
+4. Rumusan Mikro (${t4} minit):
+- Kuiz lisan 3 soalan pantas untuk mengesahkan kefahaman murid sebelum tamat sesi.`;
+            } else {
+                bodySteps = `1. Rangsangan Situasi (${t1} minit):
+- Guru memaparkan kes/contoh ringkas berkaitan ${spFocus}.
+
+2. Sumbang Saran Terfokus (${t2} minit):
+- Murid menyenaraikan idea utama secara berpasangan (Think-Pair) dalam masa 2 minit.
+
+3. Perbincangan Kad Situasi (${t3} minit):
+- Setiap kumpulan kecil menganalisis 1 kad situasi dan membentangkan penyelesaian dalam tempoh 1 minit setiap kumpulan.
+
+4. Rumusan & Penilaian Kendiri (${t4} minit):
+- Murid menanda tahap kefahaman menggunakan isyarat jari (Traffic Light) dan guru membuat kesimpulan.`;
+            }
+
+            document.getElementById('in-aktiviti').value = `Cadangan Aktiviti Mikro Praktikal (${duration} Minit):\n${bodySteps}`;
+            markAsUnsavedState();
+            updatePreview();
+            showToast(`Cadangan aktiviti AI (${duration} minit) berjaya dijana!`);
         }
 
         function copyAiActivityPrompt() {
             const subjek = document.getElementById('sel-subjek').value;
-            const tema = document.getElementById('sel-tema').value;
             const sk = document.getElementById('sel-sk').value;
-            const sp = getSelectedSpList().join('; ');
+            const spList = getSelectedSpList().join('; ');
             const duration = document.getElementById('sel-ai-duration').value || '25';
-
-            const promptText = `Bertindak sebagai pakar pedagogi KPM. Cadangkan aktiviti PdPc yang mudah, praktikal, berpusatkan murid dan boleh dilaksanakan dalam tempoh ${duration} minit sahaja (kurang daripada 30 minit) tanpa persediaan rumit:\n- Mata Pelajaran: ${subjek}\n- Tema/Tajuk: ${tema}\n- Standard Kandungan (SK): ${sk}\n- Standard Pembelajaran (SP): ${sp}\nSertakan pecahan minit bagi setiap langkah (Permulaan, Aktiviti Utama, Penutup) yang ringkas dan padat untuk ditulis dalam e-RPH.`;
-
-            const ta = document.createElement('textarea');
-            ta.value = promptText;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Prompt Aktiviti AI (< 30 minit) berjaya disalin!');
+            const promptText = `Cadangkan satu aktiviti PdPc yang mudah, praktikal, berpusatkan murid dan boleh dilaksanakan dalam tempoh ${duration} minit (< 30 minit) bagi:\nSubjek: ${subjek}\nSK: ${sk}\nSP: ${spList}\nSertakan pecahan minit yang jelas dan bahan ringkas yang mudah didapati di sekolah.`;
+            copyTextToClipboard(promptText, 'Prompt Aktiviti AI (< 30 minit) berjaya disalin!');
         }
 
         function updateAiAchievementBadge() {
-            const capai = parseInt(document.getElementById('in-capai').value, 10) || 0;
-            const hadir = Math.max(1, parseInt(document.getElementById('in-hadir').value, 10) || 1);
+            const capai = parseInt(document.getElementById('in-capai').value || '0', 10);
+            const hadir = Math.max(1, parseInt(document.getElementById('in-hadir').value || '1', 10));
             const pct = Math.min(100, Math.round((capai / hadir) * 1000) / 10);
             const badge = document.getElementById('ai-percent-badge');
             if (badge) badge.textContent = `${pct}% Menguasai`;
         }
 
         function generateSmartAiReflection() {
-            const capai = parseInt(document.getElementById('in-capai').value, 10) || 0;
-            const hadir = Math.max(1, parseInt(document.getElementById('in-hadir').value, 10) || 1);
+            const capai = parseInt(document.getElementById('in-capai').value || '0', 10);
+            const hadir = Math.max(1, parseInt(document.getElementById('in-hadir').value || '1', 10));
             const belum = Math.max(0, hadir - capai);
             const pct = Math.min(100, Math.round((capai / hadir) * 1000) / 10);
             const status = document.getElementById('sel-status-pdpc').value;
-            const fokus = document.querySelector('input[name="fokus-ai"]:checked')?.value || 'kemahiran_asas';
-            const tema = document.getElementById('sel-tema').value || 'tajuk hari ini';
+            const fokusEl = document.querySelector('input[name="fokus-ai"]:checked');
+            const fokus = fokusEl ? fokusEl.value : 'kemahiran_asas';
+            const spList = getSelectedSpList();
+            const spSummary = spList.length > 0 ? spList.map(s => s.split(' ')[0]).join(', ') : 'SP ditetapkan';
 
             if (status === 'tangguh_aktiviti' || status === 'tangguh_cuti') {
-                const sebab = status === 'tangguh_aktiviti' ? 'program / aktiviti rasmi sekolah' : 'cuti umum / urusan rasmi luar';
-                document.getElementById('in-refleksi').value = `PdPc hari ini ditangguhkan kerana ${sebab}. Kandungan kurikulum bagi ${tema} akan dibawa dan dilaksanakan pada sesi PdPc yang berikutnya.`;
+                const sebab = status === 'tangguh_aktiviti' ? 'program / aktiviti rasmi sekolah' : 'cuti umum / urusan rasmi';
+                document.getElementById('in-refleksi').value = `1. Status Pelaksanaan PdPc:\n- Sesi PdPc ditangguhkan kerana ${sebab}.\n\n2. Tindakan Susulan:\n- Kandungan Standard Pembelajaran (${spSummary}) akan dibawa ke sesi PdPc berikutnya mengikut jadual anjal.`;
+                markAsUnsavedState();
                 updatePreview();
                 showToast('Refleksi penangguhan PdPc berjaya dijana.');
                 return;
             }
 
-            const sarananMap = {
+            const cadanganMap = {
                 kemahiran_asas: {
-                    kekangan: `Sebilangan murid (${belum} orang) masih memerlukan bimbingan berfokus dalam menguasai teknik dan kemahiran asas bagi ${tema}.`,
-                    cadangan: `• Pemulihan: Membahagikan latihan kepada fasa ansur maju yang lebih ringkas dengan bimbingan rakan sebaya (Peer Coaching).\n• Pengayaan: Murid yang telah menguasai (${capai} orang) diberikan cabaran aplikasi dalam situasi sebenar / permainan kecil.`
+                    kekangan: 'Sebilangan kecil murid masih memerlukan bimbingan langkah demi langkah untuk menguasai kemahiran asas dengan tepat.',
+                    tindakan: `Menyediakan latihan ansur maju berpandu dan bimbingan rakan sebaya (Peer Coaching) kepada ${belum} orang murid pada sesi berikutnya, manakala ${capai} orang murid diberikan tugasan pengayaan.`
                 },
                 masa_peralatan: {
-                    kekangan: `Kekangan masa transisi aktiviti dan agihan peralatan mengehadkan bilangan ulangan latihan bagi setiap murid.`,
-                    cadangan: `• Penambahbaikan: Menyusun stesen aktiviti lebih awal sebelum PdPc bermula dan menggunakan isyarat masa yang jelas.\n• Tindakan Susulan: ${belum} orang murid yang belum mencapai objektif akan diberikan latihan pengukuhan pada awal sesi akan datang.`
+                    kekangan: 'Peruntukan masa peralihan antara aktiviti kumpulan dan penyusunan alatan mengambil masa sedikit lebih panjang daripada dirancang.',
+                    tindakan: 'Menyediakan stesen aktiviti serta bahan/peralatan lebih awal sebelum sesi bermula dan menggunakan pemasa visual bagi melancarkan transisi PdPc.'
                 },
                 murid_pasif: {
-                    kekangan: `Terdapat beberapa orang murid kurang yakin dan pasif semasa aktiviti kumpulan dijalankan.`,
-                    cadangan: `• Penambahbaikan: Memberikan peranan khusus kepada setiap ahli kumpulan (ketua, pencatat, pembentang) serta peneguhan positif secara berkala.\n• Tindakan Susulan: Bimbingan secara individu diberikan kepada ${belum} orang murid yang masih memerlukan sokongan.`
+                    kekangan: 'Beberapa orang murid bersikap pasif dan kurang yakin untuk mengemukakan idea semasa aktiviti perbincangan.',
+                    tindakan: 'Menggunakan teknik penyoalan berstruktur serta pembahagian peranan khusus (pencatat, pembentang, ketua) dalam kumpulan kecil agar setiap murid terlibat aktif.'
                 },
                 pembezaan_aras: {
-                    kekangan: `Perbezaan tahap keupayaan fizikal dan kefahaman murid mempengaruhi kelancaran tugasan seragam.`,
-                    cadangan: `• Penambahbaikan: Mengaplikasikan pendekatan Pembelajaran Terbeza (Differentiated Instruction) mengikut tahap keupayaan murid.\n• Tindakan Susulan: Lembaran/tugasan berperingkat disediakan untuk ${belum} orang murid pemulihan dan ${capai} orang murid pengayaan.`
+                    kekangan: 'Perbezaan tahap penguasaan antara murid cepat dan murid sederhana memerlukan tugasan yang lebih terbeza.',
+                    tindakan: 'Menyediakan lembaran kerja / kad tugasan bertingkat (aras asas, sederhana dan tinggi) pada PdPc akan datang bagi memenuhi keperluan semua kumpulan murid.'
                 },
                 tiada_kekangan: {
-                    kekangan: `Sesi PdPc berjalan dengan sangat lancar dan murid menunjukkan penglibatan aktif serta kerjasama yang tinggi.`,
-                    cadangan: `• Pengukuhan & Pengayaan: Meneruskan kemahiran aras lebih tinggi (KBAT) pada sesi berikutnya dan menggalakkan pembelajaran kendiri bagi ${belum > 0 ? belum + ' orang murid yang memerlukan bimbingan tambahan' : 'semua murid'}.`
+                    kekangan: 'Tiada kekangan ketara; murid menunjukkan minat yang tinggi dan berjaya menyelesaikan tugasan dalam tempoh yang ditetapkan.',
+                    tindakan: 'Meneruskan momentum pembelajaran aktif dan memperkenalkan cabaran KBAT / aplikasi situasi baharu pada topik seterusnya.'
                 }
             };
 
-            const pilihan = sarananMap[fokus] || sarananMap.kemahiran_asas;
-            const statusAyat = status === 'ulang_kaji'
-                ? 'PdPc perlu diulang kaji pada sesi hadapan bagi memastikan penguasaan menyeluruh.'
-                : 'PdPc berjalan lancar dan objektif pembelajaran tercapai.';
+            const detail = cadanganMap[fokus] || cadanganMap.kemahiran_asas;
+            const statusText = status === 'ulang_kaji'
+                ? 'PdPc dilaksanakan dengan penekanan ulang kaji konsep asas.'
+                : 'PdPc berjalan lancar mengikut perancangan.';
 
-            const teksRefleksi = `1. Pencapaian Objektif:\nSeramai ${capai}/${hadir} orang murid (${pct}%) telah berjaya mencapai objektif pembelajaran yang ditetapkan dan menguasai kemahiran dalam ${tema}. ${statusAyat}\n\n2. Kekuatan & Kekangan PdPc:\n${pilihan.kekangan}\n\n3. Cadangan Penambahbaikan & Tindakan Susulan:\n${pilihan.cadangan}`;
+            const teksRefleksi = `1. Pencapaian Objektif (${spSummary}):
+- Seramai ${capai}/${hadir} orang murid (${pct}%) telah mencapai objektif pembelajaran yang ditetapkan.
+- Seramai ${belum} orang murid belum menguasai sepenuhnya dan akan diberi bimbingan susulan.
+
+2. Kekuatan & Kekangan PdPc:
+- ${statusText} ${detail.kekangan}
+
+3. Cadangan Penambahbaikan & Tindakan Susulan:
+- ${detail.tindakan}`;
 
             document.getElementById('in-refleksi').value = teksRefleksi;
+            markAsUnsavedState();
             updatePreview();
             showToast('Refleksi & cadangan penambahbaikan AI berjaya dijana!');
         }
 
         function copyAiReflectionPrompt() {
             const subjek = document.getElementById('sel-subjek').value;
-            const tema = document.getElementById('sel-tema').value;
+            const sk = document.getElementById('sel-sk').value;
             const sp = getSelectedSpList().join('; ');
             const capai = document.getElementById('in-capai').value;
             const hadir = document.getElementById('in-hadir').value;
-
-            const promptText = `Bertindak sebagai pakar pedagogi KPM. Tuliskan refleksi e-RPH yang profesional dan ringkas untuk:\n- Subjek: ${subjek}\n- Tajuk: ${tema}\n- Standard Pembelajaran: ${sp}\n- Pencapaian: ${capai}/${hadir} murid menguasai objektif.\nSertakan 1) Impak pencapaian murid, 2) Kekangan PdPc, dan 3) Cadangan intervensi pemulihan serta pengayaan yang praktikal.`;
-
-            const ta = document.createElement('textarea');
-            ta.value = promptText;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Prompt AI berjaya disalin! Anda boleh tampal di Gemini atau ChatGPT.');
+            const promptText = `Bantu saya menulis refleksi e-RPH yang profesional dan cadangan penambahbaikan pedagogi untuk:\nSubjek: ${subjek}\nSK: ${sk}\nSP: ${sp}\nPencapaian: ${capai}/${hadir} murid menguasai objektif.\nBerikan 3 poin ringkas: Pencapaian, Kekangan, dan Tindakan Susulan Pemulihan/Pengayaan.`;
+            copyTextToClipboard(promptText, 'Prompt Refleksi AI berjaya disalin!');
         }
 
         // ==========================================
-        // 5A. TARIKH, HARI & KEMAS KINI PRATONTON A4
+        // 6. PRATONTON LANGSUNG, EKSPORT WORD & CETAK PDF
         // ==========================================
-        function initDateAndDay() {
-            const inTarikh = document.getElementById('in-tarikh');
-            if (!inTarikh.value) {
-                const today = new Date();
-                const yyyy = today.getFullYear();
-                const mm = String(today.getMonth() + 1).padStart(2, '0');
-                const dd = String(today.getDate()).padStart(2, '0');
-                inTarikh.value = `${yyyy}-${mm}-${dd}`;
-            }
-            updateDayFromDate(inTarikh.value);
-        }
-
-        function updateDayFromDate(dateStr) {
-            const hariList = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
-            const inHari = document.getElementById('in-hari');
-            if (!dateStr) {
-                inHari.value = '-';
-                return;
-            }
-            const parts = dateStr.split('-');
-            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-            inHari.value = isNaN(d.getTime()) ? '-' : hariList[d.getDay()];
-        }
-
-        function formatDateMalay(dateStr) {
-            if (!dateStr) return '-';
-            const bulan = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
-        }
-
-        function formatTime12h(timeStr) {
-            if (!timeStr) return '';
-            const [hStr, mStr] = timeStr.split(':');
-            let h = parseInt(hStr, 10);
-            const ampm = h >= 12 ? 'PTG' : 'PG';
-            h = h % 12 || 12;
-            return `${h}:${mStr} ${ampm}`;
-        }
-
         function attachRealtimeListeners() {
-            document.getElementById('sel-subjek').addEventListener('change', populateTemaDropdown);
-            document.getElementById('sel-tema').addEventListener('change', populateSkDropdown);
-            document.getElementById('sel-sk').addEventListener('change', populateSpDropdown);
-
-            document.getElementById('in-tarikh').addEventListener('change', (e) => {
-                updateDayFromDate(e.target.value);
-                updatePreview();
-            });
-
-            const watchedIds = [
-                'in-sekolah', 'in-guru', 'in-minggu', 'in-kelas',
-                'in-masa-mula', 'in-masa-tamat', 'in-objektif',
-                'in-aktiviti', 'in-refleksi'
+            const inputIds = [
+                'in-sekolah', 'in-guru', 'in-minggu', 'in-tarikh', 'in-kelas',
+                'in-masa-mula', 'in-masa-tamat', 'in-objektif', 'in-aktiviti', 'in-refleksi'
             ];
 
-            watchedIds.forEach(id => {
+            inputIds.forEach(id => {
                 const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', () => {
-                        if (id === 'in-sekolah') localStorage.setItem('erph_sekolah', el.value);
-                        if (id === 'in-guru') localStorage.setItem('erph_guru', el.value);
-                        if (id === 'in-minggu') localStorage.setItem('erph_minggu', el.value);
-                        if (id === 'in-kelas') localStorage.setItem('erph_kelas', el.value);
-                        updatePreview();
-                    });
-                }
+                if (!el) return;
+                el.addEventListener('input', () => {
+                    if (id === 'in-tarikh') updateDayFromDate();
+                    if (id === 'in-sekolah') localStorage.setItem('erph_sekolah', el.value);
+                    if (id === 'in-guru') localStorage.setItem('erph_guru', el.value);
+                    if (id === 'in-minggu') localStorage.setItem('erph_minggu', el.value);
+                    if (id === 'in-kelas') localStorage.setItem('erph_kelas', el.value);
+                    markAsUnsavedState();
+                    updatePreview();
+                });
+            });
+
+            document.getElementById('sel-subjek').addEventListener('change', () => {
+                populateTemaDropdown();
+                updateDskpIndicators();
+                markAsUnsavedState();
+            });
+            document.getElementById('sel-tema').addEventListener('change', () => {
+                populateSkDropdown();
+                markAsUnsavedState();
+            });
+            document.getElementById('sel-sk').addEventListener('change', () => {
+                populateSpDropdown();
+                markAsUnsavedState();
             });
         }
 
         function updatePreview() {
             const sekolah = document.getElementById('in-sekolah').value.trim() || 'NAMA SEKOLAH';
-            const guru = document.getElementById('in-guru').value.trim() || 'Nama Guru';
-            const minggu = document.getElementById('in-minggu').value.trim() || '-';
+            const guru = document.getElementById('in-guru').value.trim() || 'NAMA GURU';
+            const minggu = document.getElementById('in-minggu').value.trim() || 'Minggu 1';
             const tarikh = formatDateMalay(document.getElementById('in-tarikh').value);
             const hari = document.getElementById('in-hari').value || '-';
             const kelas = document.getElementById('in-kelas').value.trim() || '-';
+            const mula = document.getElementById('in-masa-mula').value || '';
+            const tamat = document.getElementById('in-masa-tamat').value || '';
+            const masa = (mula && tamat) ? `${mula} – ${tamat}` : '-';
 
-            const mMula = formatTime12h(document.getElementById('in-masa-mula').value);
-            const mTamat = formatTime12h(document.getElementById('in-masa-tamat').value);
-            const masa = (mMula && mTamat) ? `${mMula} - ${mTamat}` : '-';
+            const subjek = document.getElementById('sel-subjek').value || '-';
+            const tema = document.getElementById('sel-tema').value || '-';
+            const sk = document.getElementById('sel-sk').value || '-';
+            const spList = getSelectedSpList();
+            const spFormatted = spList.length > 0 ? spList.join('\n') : '-';
+
+            const objektif = document.getElementById('in-objektif').value.trim() || '-';
+            const aktiviti = document.getElementById('in-aktiviti').value.trim() || '-';
+            const refleksi = document.getElementById('in-refleksi').value.trim() || '-';
+
+            const emk = getCheckedChips('group-emk').join(', ') || '-';
+            const nilai = getCheckedChips('group-nilai').join(', ') || '-';
+            const bbm = getCheckedChips('group-bbm').join(', ') || '-';
+            const tp = getCheckedChips('group-tp').join(', ') || '-';
 
             document.getElementById('prev-sekolah').textContent = sekolah;
             document.getElementById('prev-guru').textContent = guru;
@@ -1397,383 +1586,259 @@
             document.getElementById('prev-hari').textContent = hari;
             document.getElementById('prev-kelas').textContent = kelas;
             document.getElementById('prev-masa').textContent = masa;
-
-            document.getElementById('prev-subjek').textContent = document.getElementById('sel-subjek').value || '-';
-            document.getElementById('prev-tema').textContent = document.getElementById('sel-tema').value || '-';
-            document.getElementById('prev-sk').textContent = document.getElementById('sel-sk').value || '-';
-
-            const selectedSps = getSelectedSpList();
-            document.getElementById('prev-sp').textContent = selectedSps.length > 0 ? selectedSps.join('\n') : '-';
-
-            document.getElementById('prev-objektif').textContent = document.getElementById('in-objektif').value || '-';
-            document.getElementById('prev-aktiviti').textContent = document.getElementById('in-aktiviti').value || '-';
-            document.getElementById('prev-emk').textContent = getCheckedValues('emk');
-            document.getElementById('prev-nilai').textContent = getCheckedValues('nilai');
-            document.getElementById('prev-bbm').textContent = getCheckedValues('bbm');
-            document.getElementById('prev-tp').textContent = getCheckedValues('tp');
-            document.getElementById('prev-refleksi').textContent = document.getElementById('in-refleksi').value || '-';
-        }
-
-        // ==========================================
-        // 5B. CETAK / SIMPAN PDF & EKSPORT WORD
-        // ==========================================
-        function autoLogGeneratedRph() {
-            const tarikh = document.getElementById('in-tarikh').value;
-            const kelas = document.getElementById('in-kelas').value.trim();
-            const subjek = document.getElementById('sel-subjek').value;
-            const sk = document.getElementById('sel-sk').value;
-            const sp = getSelectedSpList();
-            if (!subjek || !sk || sp.length === 0) return;
-
-            const spKey = [...sp].sort().join('|');
-            const alreadyExists = savedRecords.some(r =>
-                r.tarikh === tarikh &&
-                r.kelas === kelas &&
-                r.subjek === subjek &&
-                r.sk === sk &&
-                [...(Array.isArray(r.sp) ? r.sp : [r.sp])].sort().join('|') === spKey
-            );
-
-            if (!alreadyExists) {
-                saveCurrentRPH(true);
-            }
-        }
-
-        function printOrSavePdf() {
-            updatePreview();
-            autoLogGeneratedRph();
-            const docEl = document.getElementById('rph-document');
-            if (!docEl) return;
-
-            const subjekTitle = document.getElementById('sel-subjek').value || 'Subjek';
-            const tarikhTitle = document.getElementById('in-tarikh').value || '';
-            const printTitle = `e-RPH_${subjekTitle}_${tarikhTitle}`.replace(/\s+/g, '_');
-
-            const printWin = window.open('', '_blank', 'width=900,height=1100');
-            if (printWin && printWin.document) {
-                printWin.document.open();
-                printWin.document.write(`
-                    <!DOCTYPE html>
-                    <html lang="ms">
-                    <head>
-                        <meta charset="UTF-8">
-                        <title>${escapeHtml(printTitle)}</title>
-                        <script src="https://cdn.tailwindcss.com"><\/script>
-                        <style>
-                            @page { size: A4 portrait; margin: 12mm; }
-                            body {
-                                font-family: Arial, Helvetica, sans-serif;
-                                background: #ffffff;
-                                color: #0f172a;
-                                margin: 0;
-                                padding: 0;
-                            }
-                            .a4-paper {
-                                width: 100%;
-                                max-width: 190mm;
-                                margin: 0 auto;
-                                padding: 0;
-                            }
-                            .rph-table {
-                                width: 100%;
-                                border-collapse: collapse;
-                                font-size: 10pt;
-                                line-height: 1.45;
-                                margin-bottom: 12px;
-                            }
-                            .rph-table th, .rph-table td {
-                                border: 1px solid #334155;
-                                padding: 6px 9px;
-                                vertical-align: top;
-                                text-align: left;
-                            }
-                            .rph-table th {
-                                background-color: #f1f5f9 !important;
-                                font-weight: 600;
-                                -webkit-print-color-adjust: exact;
-                                print-color-adjust: exact;
-                            }
-                            .whitespace-pre-line { white-space: pre-line; }
-                            .hidden { display: none !important; }
-                            .flex { display: flex; }
-                            .items-center { align-items: center; }
-                            .justify-between { justify-content: space-between; }
-                            .gap-3\.5 { gap: 0.875rem; }
-                            .gap-4 { gap: 1rem; }
-                            .gap-12 { gap: 3rem; }
-                            .grid { display: grid; }
-                            .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-                            .border-b-2 { border-bottom: 2px solid #1e293b; }
-                            .border-t { border-top: 1px solid #94a3b8; }
-                            .pb-3 { padding-bottom: 0.75rem; }
-                            .pt-1 { padding-top: 0.25rem; }
-                            .pt-4 { padding-top: 1rem; }
-                            .mb-4 { margin-bottom: 1rem; }
-                            .mb-10 { margin-bottom: 2.5rem; }
-                            .mt-0\.5 { margin-top: 0.125rem; }
-                            .mt-8 { margin-top: 2rem; }
-                            .text-right { text-align: right; }
-                            .text-xs { font-size: 0.75rem; }
-                            .text-sm { font-size: 0.875rem; }
-                            .text-base { font-size: 1rem; }
-                            .font-bold { font-weight: 700; }
-                            .font-semibold { font-weight: 600; }
-                            .uppercase { text-transform: uppercase; }
-                            .w-4\/5 { width: 80%; }
-                            .shrink-0 { flex-shrink: 0; }
-                            .flex-1 { flex: 1 1 0%; }
-                        </style>
-                    </head>
-                    <body>
-                        <div class="a4-paper">${docEl.innerHTML}</div>
-                        <script>
-                            window.onload = function() {
-                                setTimeout(function() {
-                                    window.focus();
-                                    window.print();
-                                }, 450);
-                            };
-                        <\/script>
-                    </body>
-                    </html>
-                `);
-                printWin.document.close();
-                showToast('Dialog Cetak / Simpan PDF dibuka. Pilih "Save as PDF" pada Destination.');
-            } else {
-                window.focus();
-                window.print();
-            }
+            document.getElementById('prev-subjek').textContent = subjek;
+            document.getElementById('prev-tema').textContent = tema;
+            document.getElementById('prev-sk').textContent = sk;
+            document.getElementById('prev-sp').textContent = spFormatted;
+            document.getElementById('prev-objektif').textContent = objektif;
+            document.getElementById('prev-aktiviti').textContent = aktiviti;
+            document.getElementById('prev-emk').textContent = emk;
+            document.getElementById('prev-nilai').textContent = nilai;
+            document.getElementById('prev-bbm').textContent = bbm;
+            document.getElementById('prev-tp').textContent = tp;
+            document.getElementById('prev-refleksi').textContent = refleksi;
         }
 
         function exportToWord() {
-            const sekolah = escapeHtml(document.getElementById('in-sekolah').value.trim() || 'NAMA SEKOLAH');
-            const guru = escapeHtml(document.getElementById('in-guru').value.trim() || 'Nama Guru');
-            const minggu = escapeHtml(document.getElementById('in-minggu').value.trim() || '-');
-            const tarikhRaw = document.getElementById('in-tarikh').value;
-            const tarikh = escapeHtml(formatDateMalay(tarikhRaw));
-            const hari = escapeHtml(document.getElementById('in-hari').value || '-');
-            const kelas = escapeHtml(document.getElementById('in-kelas').value.trim() || '-');
-            const masaMula = formatTime12h(document.getElementById('in-masa-mula').value);
-            const masaTamat = formatTime12h(document.getElementById('in-masa-tamat').value);
-            const masa = escapeHtml((masaMula && masaTamat) ? `${masaMula} - ${masaTamat}` : '-');
+            saveCurrentRPH(true);
+            const docEl = document.getElementById('rph-document');
+            const subjek = document.getElementById('sel-subjek').value || 'eRPH';
+            const tarikh = document.getElementById('in-tarikh').value || 'harian';
 
-            const subjek = escapeHtml(document.getElementById('sel-subjek').value || '-');
-            const tema = escapeHtml(document.getElementById('sel-tema').value || '-');
-            const sk = escapeHtml(document.getElementById('sel-sk').value || '-');
-            
-            const selectedSps = getSelectedSpList();
-            const spHtml = selectedSps.length > 0 ? selectedSps.map(s => escapeHtml(s)).join('<br>') : '-';
-
-            const formatMultiline = (txt) => escapeHtml(txt || '-').replace(/\n/g, '<br>');
-            const objektifHtml = formatMultiline(document.getElementById('in-objektif').value);
-            const aktivitiHtml = formatMultiline(document.getElementById('in-aktiviti').value);
-            const refleksiHtml = formatMultiline(document.getElementById('in-refleksi').value);
-
-            const emk = escapeHtml(getCheckedValues('emk'));
-            const nilai = escapeHtml(getCheckedValues('nilai'));
-            const bbm = escapeHtml(getCheckedValues('bbm'));
-            const tp = escapeHtml(getCheckedValues('tp'));
-
-            let wordLogoCell = '';
-            if (schoolLogoBase64) {
-                const prevImgEl = document.getElementById('prev-logo-img');
-                const aspectRatio = (prevImgEl && prevImgEl.naturalWidth && prevImgEl.naturalHeight)
-                    ? (prevImgEl.naturalWidth / prevImgEl.naturalHeight)
-                    : 1;
-                const wordHeight = schoolLogoSize;
-                const wordWidth = Math.round(wordHeight * aspectRatio);
-
-                wordLogoCell = `
-                    <td style="width: ${wordWidth + 14}px; border: none; border-bottom: 2px solid #000000; padding: 4pt 10pt 6pt 0; vertical-align: middle;">
-                        <img src="${schoolLogoBase64}" width="${wordWidth}" height="${wordHeight}" style="width: ${wordWidth}px; height: ${wordHeight}px;" />
-                    </td>
-                `;
-            }
-
-            const wordHtml = `
-                <html xmlns:o='urn:schemas-microsoft-com:office:office'
-                      xmlns:w='urn:schemas-microsoft-com:office:word'
-                      xmlns='http://www.w3.org/TR/REC-html40'>
-                <head>
-                    <meta charset='utf-8'>
-                    <title>e-RPH ${subjek}</title>
-                    <style>
-                        @page Section1 {
-                            size: 21.0cm 29.7cm;
-                            margin: 1.5cm 1.5cm 1.5cm 1.5cm;
-                            mso-header-margin: 35.4pt;
-                            mso-footer-margin: 35.4pt;
-                            mso-paper-source: 0;
-                        }
-                        div.Section1 { page: Section1; }
-                        body {
-                            font-family: Arial, sans-serif;
-                            font-size: 10.5pt;
-                            color: #000000;
-                        }
-                        table {
-                            width: 100%;
-                            border-collapse: collapse;
-                            margin-bottom: 12pt;
-                        }
-                        th, td {
-                            border: 1px solid #000000;
-                            padding: 6pt 8pt;
-                            vertical-align: top;
-                            text-align: left;
-                            font-size: 10pt;
-                        }
-                        th {
-                            background-color: #f1f5f9;
-                            font-weight: bold;
-                        }
-                        .header-table td {
-                            border: none;
-                            border-bottom: 2px solid #000000;
-                            padding: 4pt 0 6pt 0;
-                            vertical-align: middle;
-                        }
-                        .sign-table td {
-                            border: none;
-                            padding-top: 28pt;
-                            width: 50%;
-                        }
-                    </style>
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>e-RPH</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 10.5pt; color: #000; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+                    th, td { border: 1px solid #333; padding: 6px 8px; vertical-align: top; text-align: left; }
+                    th { background-color: #f1f5f9; font-weight: bold; }
+                </style>
                 </head>
-                <body>
-                    <div class="Section1">
-                        <table class="header-table">
-                            <tr>
-                                ${wordLogoCell}
-                                <td style="width: ${schoolLogoBase64 ? '60%' : '70%'};">
-                                    <div style="font-size: 12pt; font-weight: bold; text-transform: uppercase;">${sekolah}</div>
-                                    <div style="font-size: 10.5pt; font-weight: bold; margin-top: 2pt;">RANCANGAN PENGAJARAN HARIAN (e-RPH)</div>
-                                </td>
-                                <td style="width: 30%; text-align: right;">
-                                    <div style="font-size: 10.5pt; font-weight: bold;">${minggu}</div>
-                                    <div style="font-size: 9.5pt; margin-top: 2pt;">${guru}</div>
-                                </td>
-                            </tr>
-                        </table>
-
-                        <table>
-                            <tr>
-                                <th style="width: 20%;">MATA PELAJARAN</th>
-                                <td style="width: 30%; font-weight: bold;">${subjek}</td>
-                                <th style="width: 20%;">TARIKH / HARI</th>
-                                <td style="width: 30%;">${tarikh} (${hari})</td>
-                            </tr>
-                            <tr>
-                                <th>KELAS</th>
-                                <td>${kelas}</td>
-                                <th>MASA</th>
-                                <td>${masa}</td>
-                            </tr>
-                            <tr>
-                                <th>TEMA / TAJUK</th>
-                                <td colspan="3" style="font-weight: bold;">${tema}</td>
-                            </tr>
-                        </table>
-
-                        <table>
-                            <tr>
-                                <th style="width: 28%;">STANDARD KANDUNGAN (SK)</th>
-                                <td style="width: 72%;">${sk}</td>
-                            </tr>
-                            <tr>
-                                <th>STANDARD PEMBELAJARAN (SP)</th>
-                                <td>${spHtml}</td>
-                            </tr>
-                            <tr>
-                                <th>OBJEKTIF PEMBELAJARAN</th>
-                                <td>${objektifHtml}</td>
-                            </tr>
-                            <tr>
-                                <th>AKTIVITI PENGAJARAN &amp; PEMBELAJARAN (PdPc)</th>
-                                <td>${aktivitiHtml}</td>
-                            </tr>
-                            <tr>
-                                <th>ELEMEN MERENTAS KURIKULUM (EMK)</th>
-                                <td>${emk}</td>
-                            </tr>
-                            <tr>
-                                <th>NILAI MURNI</th>
-                                <td>${nilai}</td>
-                            </tr>
-                            <tr>
-                                <th>BAHAN BANTU MENGAJAR (BBM)</th>
-                                <td>${bbm}</td>
-                            </tr>
-                            <tr>
-                                <th>TAHAP PENGUASAAN (PBD)</th>
-                                <td>${tp}</td>
-                            </tr>
-                            <tr>
-                                <th>REFLEKSI / IMPAK</th>
-                                <td>${refleksiHtml}</td>
-                            </tr>
-                        </table>
-
-                        <table class="sign-table">
-                            <tr>
-                                <td>
-                                    Disediakan oleh:<br><br><br>
-                                    ____________________________________<br>
-                                    <strong>${guru.toUpperCase()}</strong><br>
-                                    Guru Mata Pelajaran
-                                </td>
-                                <td>
-                                    Disemak / Disahkan oleh:<br><br><br>
-                                    ____________________________________<br>
-                                    <strong>PENTADBIR SEKOLAH</strong><br>
-                                    Guru Besar / Penolong Kanan
-                                </td>
-                            </tr>
-                        </table>
-                    </div>
-                </body>
+                <body>${docEl.innerHTML}</body>
                 </html>
             `;
 
-            const blob = new Blob(['\ufeff', wordHtml], {
-                type: 'application/msword;charset=utf-8'
-            });
-
-            const cleanSubjek = (document.getElementById('sel-subjek').value || 'Subjek').replace(/[^a-zA-Z0-9]/g, '_');
-            const cleanDate = tarikhRaw || 'Tarikh';
-            const filename = `e-RPH_${cleanSubjek}_${cleanDate}.doc`;
-
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
-            const downloadLink = document.createElement('a');
-            downloadLink.href = url;
-            downloadLink.download = filename;
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            document.body.removeChild(downloadLink);
+            const a = document.createElement('a');
+            const safeSubjek = subjek.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
+            a.href = url;
+            a.download = `eRPH_${safeSubjek}_${tarikh}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
-
-            autoLogGeneratedRph();
-            showToast(`Fail Word (${filename}) berjaya dimuat turun & statistik dikemas kini!`);
+            showToast('Fail Microsoft Word (.doc) berjaya dijana dan dimuat turun!');
         }
 
-        // ==========================================
-        // 6. PENGURUSAN DATA DSKP (MODAL CRUD & JSON)
-        // ==========================================
-        let activeFolderFilter = 'ALL';
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            if (id === 'modal-dskp') {
-                activeFolderFilter = 'ALL';
-                renderDskpFolders();
-                renderDskpList();
+        function printOrSavePdf() {
+            saveCurrentRPH(true);
+            const docHtml = document.getElementById('rph-document').innerHTML;
+            const printWin = window.open('', '_blank', 'width=900,height=1100');
+            if (!printWin) {
+                window.print();
+                return;
             }
-            if (id === 'modal-rekod') renderSavedRecordsList();
-            if (id === 'modal-statistik') initStatisticsModal();
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html lang="ms">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Cetak e-RPH Rasmi (A4)</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <style>
+                        @page { size: A4 portrait; margin: 12mm; }
+                        body { font-family: Arial, sans-serif; color: #0f172a; background: white; }
+                        .rph-table { width: 100%; border-collapse: collapse; font-size: 10.5pt; line-height: 1.45; }
+                        .rph-table th, .rph-table td { border: 1px solid #334155; padding: 7px 10px; vertical-align: top; text-align: left; }
+                        .rph-table th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                    </style>
+                </head>
+                <body class="p-2">
+                    ${docHtml}
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.focus();
+                                window.print();
+                            }, 450);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
         }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
+        // ==========================================
+        // 7. SIMPANAN REKOD, PENGURUSAN DIREKTORI DSKP & STATISTIK
+        // ==========================================
+        function saveCurrentRPH(silent = false) {
+            const spList = getSelectedSpList();
+            const record = {
+                id: `${document.getElementById('in-tarikh').value}_${document.getElementById('in-kelas').value.trim()}_${document.getElementById('sel-subjek').value}`,
+                savedAt: new Date().toISOString(),
+                sekolah: document.getElementById('in-sekolah').value.trim(),
+                guru: document.getElementById('in-guru').value.trim(),
+                minggu: document.getElementById('in-minggu').value.trim(),
+                tarikh: document.getElementById('in-tarikh').value,
+                hari: document.getElementById('in-hari').value,
+                kelas: document.getElementById('in-kelas').value.trim(),
+                masaMula: document.getElementById('in-masa-mula').value,
+                masaTamat: document.getElementById('in-masa-tamat').value,
+                subjek: document.getElementById('sel-subjek').value,
+                tema: document.getElementById('sel-tema').value,
+                sk: document.getElementById('sel-sk').value,
+                sp: spList,
+                objektif: document.getElementById('in-objektif').value,
+                aktiviti: document.getElementById('in-aktiviti').value,
+                emk: getCheckedChips('group-emk'),
+                nilai: getCheckedChips('group-nilai'),
+                bbm: getCheckedChips('group-bbm'),
+                tp: getCheckedChips('group-tp'),
+                refleksi: document.getElementById('in-refleksi').value
+            };
+
+            const existingIdx = savedRecords.findIndex(r => r.id === record.id);
+            if (existingIdx >= 0) {
+                savedRecords[existingIdx] = record;
+            } else {
+                savedRecords.unshift(record);
+            }
+
+            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
+            updateRecordCounter();
+            updateDskpIndicators();
+            populateSpDropdown();
+            markAsSavedState();
+
+            if (!silent) {
+                showToast('Rekod e-RPH berjaya disimpan & statistik SK/SP telah dikemas kini!');
+            }
+        }
+
+        function updateRecordCounter() {
+            const el = document.getElementById('rekod-count');
+            if (el) el.textContent = savedRecords.length;
+        }
+
+        function renderSavedRecordsList() {
+            const container = document.getElementById('rekod-list-container');
+            if (!container) return;
+
+            if (savedRecords.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm">Belum ada rekod e-RPH disimpan.</div>';
+                return;
+            }
+
+            container.innerHTML = savedRecords.map((rec, index) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 hover:border-blue-300 bg-slate-50/70 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-800 rounded">${escapeHtml(rec.tarikh)}</span>
+                            <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(rec.kelas || '-')} • ${escapeHtml(rec.subjek)}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 truncate mt-1">${escapeHtml(rec.sk)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="loadSavedRecord(${index})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">Muatkan</button>
+                        <button onclick="deleteSavedRecord(${index})" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-lg border border-rose-200">Padam</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedRecord(index) {
+            const rec = savedRecords[index];
+            if (!rec) return;
+
+            document.getElementById('in-sekolah').value = rec.sekolah || '';
+            document.getElementById('in-guru').value = rec.guru || '';
+            document.getElementById('in-minggu').value = rec.minggu || '';
+            document.getElementById('in-tarikh').value = rec.tarikh || '';
+            updateDayFromDate();
+            document.getElementById('in-kelas').value = rec.kelas || '';
+            document.getElementById('in-masa-mula').value = rec.masaMula || '08:00';
+            document.getElementById('in-masa-tamat').value = rec.masaTamat || '09:00';
+
+            if (rec.subjek) {
+                document.getElementById('sel-subjek').value = rec.subjek;
+                populateTemaDropdown();
+            }
+            if (rec.tema) {
+                document.getElementById('sel-tema').value = rec.tema;
+                populateSkDropdown();
+            }
+            if (rec.sk) {
+                document.getElementById('sel-sk').value = rec.sk;
+                populateSpDropdown();
+            }
+
+            if (Array.isArray(rec.sp)) {
+                document.querySelectorAll('.sp-checkbox').forEach(cb => {
+                    cb.checked = rec.sp.includes(cb.value);
+                });
+            }
+
+            document.getElementById('in-objektif').value = rec.objektif || '';
+            document.getElementById('in-aktiviti').value = rec.aktiviti || '';
+            document.getElementById('in-refleksi').value = rec.refleksi || '';
+
+            renderChipGroup('group-emk', EMK_OPTIONS, rec.emk || []);
+            renderChipGroup('group-nilai', NILAI_OPTIONS, rec.nilai || []);
+            renderChipGroup('group-bbm', BBM_OPTIONS, rec.bbm || []);
+            renderChipGroup('group-tp', TP_OPTIONS, rec.tp || []);
+
+            updatePreview();
+            updateDskpIndicators();
+            markAsSavedState();
+            closeModal('modal-rekod');
+            showToast('Rekod e-RPH berjaya dimuatkan ke paparan.');
+        }
+
+        function deleteSavedRecord(index) {
+            savedRecords.splice(index, 1);
+            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
+            updateRecordCounter();
+            updateDskpIndicators();
+            renderSavedRecordsList();
+            showToast('Rekod telah dipadam.');
+        }
+
+        function resetDailyForm() {
+            document.getElementById('in-objektif').value = '';
+            document.getElementById('in-aktiviti').value = '';
+            document.getElementById('in-refleksi').value = '';
+            markAsUnsavedState();
+            updatePreview();
+            showToast('Borang harian telah dikosongkan.');
+        }
+
+        // --- Pengurusan Direktori Folder DSKP ---
+        function mergeDskpEntries(newItems) {
+            let addedCount = 0;
+            newItems.forEach(item => {
+                if (!item || !item.subjek || !item.sk) return;
+                const subjek = String(item.subjek).trim();
+                const tema = String(item.tema || 'Umum').trim();
+                const sk = String(item.sk).trim();
+                const spArr = Array.isArray(item.sp) ? item.sp.map(s => String(s).trim()).filter(Boolean) : [];
+
+                const existing = dskpData.find(d => d.subjek === subjek && d.tema === tema && d.sk === sk);
+                if (existing) {
+                    spArr.forEach(spText => {
+                        if (!existing.sp.includes(spText)) {
+                            existing.sp.push(spText);
+                            addedCount++;
+                        }
+                    });
+                } else {
+                    dskpData.push({ subjek, tema, sk, sp: spArr });
+                    addedCount++;
+                }
+            });
+            return addedCount;
         }
 
         function addNewDskpEntry() {
@@ -1787,589 +1852,497 @@
                 return;
             }
 
-            const existing = dskpData.find(item => item.subjek === subjek && item.tema === tema && item.sk === sk);
-            if (existing) {
-                if (!Array.isArray(existing.sp)) existing.sp = [existing.sp];
-                existing.sp.push(sp);
-            } else {
-                dskpData.push({
-                    id: 'custom-' + Date.now(),
-                    subjek, tema, sk, sp: [sp]
-                });
-            }
+            mergeDskpEntries([{ subjek, tema, sk, sp: [sp] }]);
             localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-            
+
             document.getElementById('new-dskp-sp').value = '';
-            renderDskpFolders();
-            renderDskpList();
             populateSubjekDropdown();
-            showToast('Data DSKP berjaya ditambah ke dalam folder!');
+            renderDskpDirectory();
+            showToast('Entri baharu berjaya ditambah ke pangkalan data DSKP!');
         }
 
-        function deleteDskpEntry(id) {
-            dskpData = dskpData.filter(item => item.id !== id);
-            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-            renderDskpFolders();
-            renderDskpList();
-            populateSubjekDropdown();
-            showToast('Entri DSKP dipadam.');
-        }
-
-        function deleteDskpFolder(subjekName) {
-            dskpData = dskpData.filter(item => item.subjek !== subjekName);
-            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-            if (activeFolderFilter === subjekName) activeFolderFilter = 'ALL';
-            renderDskpFolders();
-            renderDskpList();
-            populateSubjekDropdown();
-            showToast(`Folder "${subjekName}" telah dipadam.`);
-        }
-
-        function exportSingleFolderJson(subjekName) {
-            const subset = dskpData.filter(item => item.subjek === subjekName);
-            const cleanName = subjekName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(subset, null, 2));
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", `dskp-${cleanName}.json`);
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-            showToast(`Fail folder "${subjekName}" dimuat turun.`);
-        }
-
-        function selectFolderFilter(subjekName) {
-            activeFolderFilter = subjekName;
-            const filterSel = document.getElementById('dskp-folder-filter');
-            if (filterSel) filterSel.value = subjekName;
-            renderDskpFolders();
-            renderDskpList();
-        }
-
-        function renderDskpFolders() {
-            const folderGrid = document.getElementById('dskp-folder-grid');
-            const filterSel = document.getElementById('dskp-folder-filter');
-            const totalSubjBadge = document.getElementById('folder-total-subjects');
-            if (!folderGrid || !filterSel) return;
-
-            const subjekMap = new Map();
-            dskpData.forEach(item => {
-                if (!subjekMap.has(item.subjek)) {
-                    subjekMap.set(item.subjek, { skCount: 0, spCount: 0 });
-                }
-                const stat = subjekMap.get(item.subjek);
-                stat.skCount += 1;
-                stat.spCount += Array.isArray(item.sp) ? item.sp.length : (item.sp ? 1 : 0);
-            });
-
-            const subjekNames = Array.from(subjekMap.keys());
-            if (totalSubjBadge) totalSubjBadge.textContent = subjekNames.length;
-
-            filterSel.innerHTML = `<option value="ALL">Semua Folder Mata Pelajaran (${subjekNames.length} Subjek)</option>` +
-                subjekNames.map(s => `<option value="${escapeHtml(s)}" ${activeFolderFilter === s ? 'selected' : ''}>📁 ${escapeHtml(s)}</option>`).join('');
-
-            if (subjekNames.length === 0) {
-                folderGrid.innerHTML = '<p class="col-span-2 text-xs text-slate-500 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">Tiada folder mata pelajaran disimpan. Klik "Muat Naik & Tambah JSON" untuk menambah mana-mana subjek.</p>';
-                return;
-            }
-
-            folderGrid.innerHTML = subjekNames.map(s => {
-                const info = subjekMap.get(s);
-                const isSelected = activeFolderFilter === s;
-                const safeSubjekAttr = escapeHtml(s);
-                return `
-                    <div class="p-3 rounded-xl border transition flex items-start justify-between gap-2 ${isSelected ? 'bg-blue-50 border-blue-400 shadow-2xs' : 'bg-white border-slate-200 hover:border-blue-300'}">
-                        <div class="cursor-pointer flex-1" onclick="selectFolderFilter(this.dataset.subjek)" data-subjek="${safeSubjekAttr}">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-base">📁</span>
-                                <h5 class="text-xs font-bold text-slate-800 leading-snug">${safeSubjekAttr}</h5>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-1">${info.skCount} SK • ${info.spCount} SP tersimpan</p>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="exportSingleFolderJson(this.dataset.subjek)" data-subjek="${safeSubjekAttr}" class="px-2 py-1 text-slate-600 hover:text-blue-700 bg-slate-100 hover:bg-blue-100 rounded-md text-[11px] font-semibold" title="Muat Turun Folder Ini">
-                                ⬇
-                            </button>
-                            <button type="button" onclick="deleteDskpFolder(this.dataset.subjek)" data-subjek="${safeSubjekAttr}" class="px-2 py-1 text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 border border-rose-200 rounded-md text-[11px] font-semibold transition" title="Hapus Folder Mata Pelajaran Ini">
-                                Hapus
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderDskpList() {
-            const container = document.getElementById('dskp-list-container');
-            const filterSel = document.getElementById('dskp-folder-filter');
-            const selectedFilter = filterSel ? filterSel.value : activeFolderFilter;
-            activeFolderFilter = selectedFilter;
-
-            const filteredData = selectedFilter === 'ALL'
-                ? dskpData
-                : dskpData.filter(item => item.subjek === selectedFilter);
-
-            if (filteredData.length === 0) {
-                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-4">Tiada data DSKP dalam paparan ini.</p>';
-                return;
-            }
-            container.innerHTML = filteredData.map(item => {
-                const spDisplay = Array.isArray(item.sp) ? item.sp.join(' | ') : item.sp;
-                return `
-                    <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-start justify-between gap-3 text-xs">
-                        <div class="space-y-1">
-                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 font-bold rounded">📁 ${escapeHtml(item.subjek)}</span>
-                            <p class="font-semibold text-slate-800">${escapeHtml(item.tema)}</p>
-                            <p class="text-slate-600"><strong>SK:</strong> ${escapeHtml(item.sk)}</p>
-                            <p class="text-slate-600"><strong>SP:</strong> ${escapeHtml(spDisplay)}</p>
-                        </div>
-                        <button onclick="deleteDskpEntry('${item.id}')" class="text-rose-500 hover:text-rose-700 p-1 shrink-0" title="Padam">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function exportDskpJson() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dskpData, null, 2));
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", "folder-semua-dskp-erph.json");
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-            showToast('Semua folder DSKP berjaya dieksport ke satu fail JSON.');
-        }
-
-        function mergeDskpEntries(incomingArray) {
-            let addedSkCount = 0;
-            let addedSpCount = 0;
-
-            const normalizedIncoming = normalizeDskpArray(incomingArray);
-            normalizedIncoming.forEach(newItem => {
-                const existing = dskpData.find(curr =>
-                    curr.subjek.trim().toLowerCase() === newItem.subjek.trim().toLowerCase() &&
-                    curr.tema.trim().toLowerCase() === newItem.tema.trim().toLowerCase() &&
-                    curr.sk.trim().toLowerCase() === newItem.sk.trim().toLowerCase()
-                );
-
-                if (existing) {
-                    if (!Array.isArray(existing.sp)) existing.sp = existing.sp ? [existing.sp] : [];
-                    newItem.sp.forEach(spText => {
-                        const alreadyHasSp = existing.sp.some(s => s.trim().toLowerCase() === spText.trim().toLowerCase());
-                        if (!alreadyHasSp) {
-                            existing.sp.push(spText);
-                            addedSpCount++;
-                        }
-                    });
-                } else {
-                    dskpData.push({
-                        ...newItem,
-                        id: 'dskp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)
-                    });
-                    addedSkCount++;
-                    addedSpCount += newItem.sp.length;
-                }
-            });
-
-            return { addedSkCount, addedSpCount };
-        }
-
-        async function importDskpJson(event) {
+        function importDskpJson(event) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
 
-            let totalAddedSk = 0;
-            let totalAddedSp = 0;
-            let validFilesCount = 0;
+            let processed = 0;
+            let totalAdded = 0;
 
-            for (const file of files) {
-                try {
-                    const text = await file.text();
-                    const imported = JSON.parse(text);
-                    if (Array.isArray(imported)) {
-                        const { addedSkCount, addedSpCount } = mergeDskpEntries(imported);
-                        totalAddedSk += addedSkCount;
-                        totalAddedSp += addedSpCount;
-                        validFilesCount++;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.dskpData) ? parsed.dskpData : []);
+                        totalAdded += mergeDskpEntries(list);
+                    } catch (err) {
+                        showToast(`Gagal membaca fail ${file.name}.`, 'error');
                     }
-                } catch (err) {
-                    showToast(`Ralat membaca fail: ${file.name}`, 'error');
-                }
-            }
-
-            if (validFilesCount > 0) {
-                localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-                renderDskpFolders();
-                renderDskpList();
-                populateSubjekDropdown();
-                if (totalAddedSk > 0 || totalAddedSp > 0) {
-                    showToast(`${validFilesCount} fail digabungkan ke folder (+${totalAddedSk} SK baharu, +${totalAddedSp} SP baharu).`);
-                } else {
-                    showToast('Fail berjaya disemak. Semua kandungan sudah sedia ada di dalam folder.');
-                }
-            } else {
-                showToast('Format JSON tidak sah. Pastikan fail mengandungi senarai array DSKP.', 'error');
-            }
+                    processed++;
+                    if (processed === files.length) {
+                        localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                        populateSubjekDropdown();
+                        renderDskpDirectory();
+                        showToast(`Berjaya menggabungkan ${totalAdded} entri DSKP tanpa memadam subjek sedia ada!`);
+                    }
+                };
+                reader.readAsText(file);
+            });
             event.target.value = '';
         }
 
+        function exportDskpJson() {
+            const blob = new Blob([JSON.stringify(dskpData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `direktori-dskp-lengkap-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Semua data DSKP berjaya dieksport sebagai fail JSON.');
+        }
+
+        function deleteSubjectFolder(subjekName) {
+            dskpData = dskpData.filter(d => d.subjek !== subjekName);
+            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            populateSubjekDropdown();
+            renderDskpDirectory();
+            showToast(`Folder "${subjekName}" telah dihapuskan.`);
+        }
+
         function clearAllDskpData() {
-            if (dskpData.length === 0) {
-                showToast('Tiada data DSKP untuk dihapuskan.', 'error');
-                return;
-            }
             dskpData = [];
             localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-            activeFolderFilter = 'ALL';
-            renderDskpFolders();
-            renderDskpList();
             populateSubjekDropdown();
-            showToast('Semua folder DSKP mata pelajaran telah dihapuskan.');
+            renderDskpDirectory();
+            showToast('Semua data DSKP telah dikosongkan.');
         }
 
         function resetDefaultDskp() {
-            dskpData = normalizeDskpArray(DEFAULT_DSKP);
+            dskpData = JSON.parse(JSON.stringify(DEFAULT_DSKP));
             localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-            activeFolderFilter = 'ALL';
-            renderDskpFolders();
-            renderDskpList();
             populateSubjekDropdown();
+            renderDskpDirectory();
             showToast('Data DSKP asal telah dipulihkan.');
         }
 
-        // ==========================================
-        // 7. SIMPAN & MUAT SEMULA REKOD RPH HARIAN
-        // ==========================================
-        function saveCurrentRPH(isSilent = false) {
-            const record = {
-                id: Date.now(),
-                tarikh: document.getElementById('in-tarikh').value,
-                hari: document.getElementById('in-hari').value,
-                kelas: document.getElementById('in-kelas').value,
-                masaMula: document.getElementById('in-masa-mula').value,
-                masaTamat: document.getElementById('in-masa-tamat').value,
-                subjek: document.getElementById('sel-subjek').value,
-                tema: document.getElementById('sel-tema').value,
-                sk: document.getElementById('sel-sk').value,
-                sp: getSelectedSpList(),
-                objektif: document.getElementById('in-objektif').value,
-                aktiviti: document.getElementById('in-aktiviti').value,
-                refleksi: document.getElementById('in-refleksi').value,
-                emk: Array.from(document.querySelectorAll('input[name="emk"]:checked')).map(c => c.value),
-                nilai: Array.from(document.querySelectorAll('input[name="nilai"]:checked')).map(c => c.value),
-                bbm: Array.from(document.querySelectorAll('input[name="bbm"]:checked')).map(c => c.value),
-                tp: Array.from(document.querySelectorAll('input[name="tp"]:checked')).map(c => c.value)
-            };
+        function renderDskpDirectory() {
+            const subjects = [...new Set(dskpData.map(d => d.subjek))];
+            document.getElementById('folder-total-subjects').textContent = subjects.length;
 
-            savedRecords.unshift(record);
-            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
-            updateRecordCounter();
-            updateDskpIndicators();
-            populateSpDropdown();
-            if (!isSilent) {
-                showToast('Rekod e-RPH berjaya disimpan & statistik SK/SP dikemas kini!');
+            const grid = document.getElementById('dskp-folder-grid');
+            const filterSel = document.getElementById('dskp-folder-filter');
+            const prevFilter = filterSel.value;
+
+            filterSel.innerHTML = '<option value="ALL">Semua Folder Mata Pelajaran</option>';
+            subjects.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.textContent = sub;
+                filterSel.appendChild(opt);
+            });
+            if (subjects.includes(prevFilter)) filterSel.value = prevFilter;
+
+            if (subjects.length === 0) {
+                grid.innerHTML = '<div class="col-span-2 text-center py-6 text-slate-400 text-xs border border-dashed border-slate-300 rounded-xl">Tiada folder mata pelajaran. Sila muat naik fail JSON atau tambah entri baharu.</div>';
+            } else {
+                grid.innerHTML = subjects.map(sub => {
+                    const items = dskpData.filter(d => d.subjek === sub);
+                    const totalSp = items.reduce((acc, cur) => acc + (cur.sp ? cur.sp.length : 0), 0);
+                    return `
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white hover:border-blue-300 flex items-center justify-between gap-2 shadow-2xs">
+                            <div class="min-w-0 flex-1 cursor-pointer" onclick="document.getElementById('dskp-folder-filter').value='${escapeHtml(sub)}'; renderDskpList();">
+                                <p class="text-xs font-bold text-slate-800 truncate">📁 ${escapeHtml(sub)}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${items.length} SK • ${totalSp} SP</p>
+                            </div>
+                            <button onclick="deleteSubjectFolder('${escapeHtml(sub).replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold rounded-lg border border-rose-200 shrink-0">
+                                Hapus
+                            </button>
+                        </div>
+                    `;
+                }).join('');
             }
+            renderDskpList();
         }
 
-        function updateRecordCounter() {
-            document.getElementById('rekod-count').textContent = savedRecords.length;
-        }
+        function renderDskpList() {
+            const filterVal = document.getElementById('dskp-folder-filter').value;
+            const listContainer = document.getElementById('dskp-list-container');
+            const filtered = filterVal === 'ALL' ? dskpData : dskpData.filter(d => d.subjek === filterVal);
 
-        function renderSavedRecordsList() {
-            const container = document.getElementById('rekod-list-container');
-            if (!container) return;
-
-            if (savedRecords.length === 0) {
-                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Tiada rekod e-RPH disimpan lagi.</p>';
+            if (filtered.length === 0) {
+                listContainer.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">Tiada kandungan SK & SP untuk dipaparkan.</p>';
                 return;
             }
 
-            container.innerHTML = savedRecords.map(rec => {
-                const spList = Array.isArray(rec.sp) ? rec.sp : (rec.sp ? [rec.sp] : []);
-                return `
-                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-start justify-between gap-3 hover:border-blue-300 transition">
-                        <div class="space-y-1 flex-1 cursor-pointer" onclick="loadSavedRecord(${rec.id})">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[11px] font-bold rounded">${escapeHtml(rec.subjek)}</span>
-                                <span class="text-xs font-semibold text-slate-700">${escapeHtml(formatDateMalay(rec.tarikh))} (${escapeHtml(rec.hari || '-')})</span>
-                                <span class="text-xs font-medium text-slate-500">• Kelas: ${escapeHtml(rec.kelas || '-')}</span>
-                            </div>
-                            <p class="text-xs font-bold text-slate-800">${escapeHtml(rec.tema)}</p>
-                            <p class="text-[11px] text-slate-600"><strong>SK:</strong> ${escapeHtml(rec.sk)}</p>
-                            <p class="text-[11px] text-slate-600"><strong>SP (${spList.length}):</strong> ${escapeHtml(spList.join('; '))}</p>
-                        </div>
-                        <div class="flex flex-col gap-1.5 shrink-0">
-                            <button onclick="loadSavedRecord(${rec.id})" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold rounded-md">
-                                Muat Semula
-                            </button>
-                            <button onclick="deleteSavedRecord(${rec.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold rounded-md">
-                                Padam
-                            </button>
-                        </div>
+            listContainer.innerHTML = filtered.slice(0, 60).map(item => `
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-blue-700">${escapeHtml(item.subjek)}</span>
+                        <span class="text-[10px] text-slate-500">${escapeHtml(item.tema)}</span>
                     </div>
-                `;
-            }).join('');
+                    <p class="font-semibold text-slate-800">${escapeHtml(item.sk)}</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-0.5 pl-1">
+                        ${(item.sp || []).map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
         }
 
-        // ==========================================
-        // 7A. STATISTIK & INDIKATOR PELAKSANAAN SK / SP
-        // ==========================================
-        function calculateDskpStats(subjekName, kelasFilter = 'ALL') {
-            const entries = dskpData.filter(item => item.subjek === subjekName);
-            const allSkSet = new Set();
-            const allSpSet = new Set();
-
-            entries.forEach(item => {
-                if (item.sk) allSkSet.add(item.sk);
-                const sps = Array.isArray(item.sp) ? item.sp : (item.sp ? [item.sp] : []);
-                sps.forEach(s => allSpSet.add(s));
+        // --- Statistik Pelaksanaan SK & SP ---
+        function getCompletedSpSetForSubject(subjek, kelasFilter = 'ALL') {
+            const set = new Set();
+            savedRecords.forEach(rec => {
+                if (rec.subjek === subjek && (kelasFilter === 'ALL' || rec.kelas === kelasFilter)) {
+                    (rec.sp || []).forEach(spText => set.add(spText.trim()));
+                }
             });
+            return set;
+        }
 
-            const matchingRecords = savedRecords.filter(r =>
-                r.subjek === subjekName &&
-                (kelasFilter === 'ALL' || (r.kelas || '').trim().toLowerCase() === kelasFilter.toLowerCase())
-            );
+        function updateDskpIndicators() {
+            const subjek = document.getElementById('sel-subjek').value;
+            const entries = dskpData.filter(d => d.subjek === subjek);
+            const completedSpSet = getCompletedSpSetForSubject(subjek);
 
-            const doneSkSet = new Set();
-            const doneSpMap = new Map();
+            let totalSk = entries.length;
+            let doneSk = 0;
+            let totalSp = 0;
+            let doneSp = 0;
 
-            matchingRecords.forEach(r => {
-                if (r.sk && allSkSet.has(r.sk)) doneSkSet.add(r.sk);
-                const rSps = Array.isArray(r.sp) ? r.sp : (r.sp ? [r.sp] : []);
-                rSps.forEach(spText => {
-                    if (allSpSet.has(spText)) {
-                        if (!doneSpMap.has(spText)) doneSpMap.set(spText, []);
-                        doneSpMap.get(spText).push(`${formatDateMalay(r.tarikh)} (${r.kelas || '-'})`);
+            entries.forEach(ent => {
+                const spArr = ent.sp || [];
+                totalSp += spArr.length;
+                let hasAnySpDone = false;
+                spArr.forEach(spText => {
+                    if (completedSpSet.has(spText.trim())) {
+                        doneSp++;
+                        hasAnySpDone = true;
                     }
-                    entries.forEach(e => {
-                        const eSps = Array.isArray(e.sp) ? e.sp : [e.sp];
-                        if (eSps.includes(spText)) doneSkSet.add(e.sk);
-                    });
                 });
+                if (hasAnySpDone) doneSk++;
             });
-
-            const totalSk = allSkSet.size;
-            const totalSp = allSpSet.size;
-            const doneSk = doneSkSet.size;
-            const doneSp = doneSpMap.size;
 
             const skPct = totalSk > 0 ? Math.round((doneSk / totalSk) * 100) : 0;
             const spPct = totalSp > 0 ? Math.round((doneSp / totalSp) * 100) : 0;
 
-            return {
-                entries,
-                totalSk,
-                doneSk,
-                skPct,
-                totalSp,
-                doneSp,
-                spPct,
-                remSp: Math.max(0, totalSp - doneSp),
-                doneSkSet,
-                doneSpMap
-            };
-        }
-
-        function updateDskpIndicators() {
-            const currentSubjek = document.getElementById('sel-subjek')?.value;
-            if (!currentSubjek) return;
-
-            const stats = calculateDskpStats(currentSubjek, 'ALL');
-
-            const navPct = document.getElementById('nav-sp-pct');
-            if (navPct) navPct.textContent = `${stats.spPct}%`;
-
-            const miniSkStat = document.getElementById('mini-sk-stat');
-            const miniSkBar = document.getElementById('mini-sk-bar');
-            const miniSpStat = document.getElementById('mini-sp-stat');
-            const miniSpBar = document.getElementById('mini-sp-bar');
-
-            if (miniSkStat) miniSkStat.textContent = `${stats.doneSk}/${stats.totalSk} (${stats.skPct}%)`;
-            if (miniSkBar) miniSkBar.style.width = `${stats.skPct}%`;
-            if (miniSpStat) miniSpStat.textContent = `${stats.doneSp}/${stats.totalSp} (${stats.spPct}%)`;
-            if (miniSpBar) miniSpBar.style.width = `${stats.spPct}%`;
+            document.getElementById('nav-sp-pct').textContent = `${spPct}%`;
+            document.getElementById('mini-sk-stat').textContent = `${doneSk}/${totalSk} (${skPct}%)`;
+            document.getElementById('mini-sk-bar').style.width = `${skPct}%`;
+            document.getElementById('mini-sp-stat').textContent = `${doneSp}/${totalSp} (${spPct}%)`;
+            document.getElementById('mini-sp-bar').style.width = `${spPct}%`;
         }
 
         function initStatisticsModal() {
-            const subjekFilter = document.getElementById('stat-subjek-filter');
-            const kelasFilter = document.getElementById('stat-kelas-filter');
-            const currentSubjek = document.getElementById('sel-subjek').value;
+            const subSel = document.getElementById('stat-subjek-filter');
+            const kelasSel = document.getElementById('stat-kelas-filter');
+            const subjects = [...new Set(dskpData.map(d => d.subjek))];
+            const classes = [...new Set(savedRecords.map(r => r.kelas).filter(Boolean))];
 
-            const subjekList = [...new Set(dskpData.map(item => item.subjek))];
-            subjekFilter.innerHTML = subjekList.map(s =>
-                `<option value="${escapeHtml(s)}" ${s === currentSubjek ? 'selected' : ''}>${escapeHtml(s)}</option>`
-            ).join('');
+            subSel.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            const currentSub = document.getElementById('sel-subjek').value;
+            if (subjects.includes(currentSub)) subSel.value = currentSub;
 
-            const kelasList = [...new Set(savedRecords.map(r => (r.kelas || '').trim()).filter(Boolean))];
-            kelasFilter.innerHTML = `<option value="ALL">Semua Kelas</option>` +
-                kelasList.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+            kelasSel.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+                classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
             renderDskpStatisticsModal();
         }
 
         function renderDskpStatisticsModal() {
-            const subjekName = document.getElementById('stat-subjek-filter').value;
-            const kelasName = document.getElementById('stat-kelas-filter').value;
-            const stats = calculateDskpStats(subjekName, kelasName);
+            const subjek = document.getElementById('stat-subjek-filter').value;
+            const kelas = document.getElementById('stat-kelas-filter').value;
+            const entries = dskpData.filter(d => d.subjek === subjek);
+            const completedSpSet = getCompletedSpSetForSubject(subjek, kelas);
 
-            document.getElementById('stat-card-sk-count').textContent = `${stats.doneSk} / ${stats.totalSk}`;
-            document.getElementById('stat-card-sk-pct').textContent = `${stats.skPct}%`;
-            document.getElementById('stat-card-sk-bar').style.width = `${stats.skPct}%`;
+            let totalSk = entries.length;
+            let doneSk = 0;
+            let totalSp = 0;
+            let doneSp = 0;
 
-            document.getElementById('stat-card-sp-count').textContent = `${stats.doneSp} / ${stats.totalSp}`;
-            document.getElementById('stat-card-sp-pct').textContent = `${stats.spPct}%`;
-            document.getElementById('stat-card-sp-bar').style.width = `${stats.spPct}%`;
+            const detailHtml = entries.map(ent => {
+                const spArr = ent.sp || [];
+                totalSp += spArr.length;
+                let skDoneCount = 0;
 
-            document.getElementById('stat-card-rem-count').textContent = `${stats.remSp}`;
-
-            const detailContainer = document.getElementById('stat-detail-list');
-            if (stats.entries.length === 0) {
-                detailContainer.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Tiada data SK/SP ditemui bagi subjek ini.</p>';
-                return;
-            }
-
-            const groupedBySk = new Map();
-            stats.entries.forEach(item => {
-                if (!groupedBySk.has(item.sk)) {
-                    groupedBySk.set(item.sk, { tema: item.tema, sk: item.sk, spList: [] });
-                }
-                const sps = Array.isArray(item.sp) ? item.sp : [item.sp];
-                sps.forEach(s => {
-                    if (!groupedBySk.get(item.sk).spList.includes(s)) {
-                        groupedBySk.get(item.sk).spList.push(s);
+                const spRows = spArr.map(spText => {
+                    const isDone = completedSpSet.has(spText.trim());
+                    if (isDone) {
+                        doneSp++;
+                        skDoneCount++;
                     }
-                });
-            });
-
-            detailContainer.innerHTML = Array.from(groupedBySk.values()).map(group => {
-                const skDone = stats.doneSkSet.has(group.sk);
-                const skBadge = skDone
-                    ? `<span class="px-2 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded-full shrink-0">SK Dilaksana</span>`
-                    : `<span class="px-2 py-0.5 bg-slate-200 text-slate-600 text-[10px] font-semibold rounded-full shrink-0">Belum Dilaksana</span>`;
-
-                const spItemsHtml = group.spList.map(spText => {
-                    const logs = stats.doneSpMap.get(spText) || [];
-                    const isDone = logs.length > 0;
                     return `
-                        <div class="flex items-start justify-between gap-3 p-2.5 rounded-lg border ${isDone ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
-                            <div class="flex items-start gap-2 text-xs">
-                                <span class="mt-0.5 font-bold ${isDone ? 'text-emerald-600' : 'text-slate-300'}">${isDone ? '✔' : '○'}</span>
-                                <div>
-                                    <p class="${isDone ? 'text-slate-900 font-medium' : 'text-slate-600'}">${escapeHtml(spText)}</p>
-                                    ${isDone ? `<p class="text-[10px] text-emerald-700 mt-0.5">Direkodkan (${logs.length}x): ${escapeHtml(logs.slice(0, 3).join(', '))}${logs.length > 3 ? '...' : ''}</p>` : ''}
-                                </div>
-                            </div>
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-                                ${isDone ? 'Selesai' : 'Belum'}
+                        <div class="flex items-start justify-between gap-2 py-1.5 px-2.5 rounded ${isDone ? 'bg-emerald-50/70' : 'bg-white'} border border-slate-100 text-xs">
+                            <span class="text-slate-700">${escapeHtml(spText)}</span>
+                            <span class="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-full ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${isDone ? '✓ Dilaksana' : 'Belum'}
                             </span>
                         </div>
                     `;
                 }).join('');
 
+                if (skDoneCount > 0) doneSk++;
+
                 return `
-                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
-                        <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex items-start justify-between gap-3">
-                            <div>
-                                <p class="text-[11px] font-semibold text-blue-700">${escapeHtml(group.tema)}</p>
-                                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${escapeHtml(group.sk)}</p>
-                            </div>
-                            ${skBadge}
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-blue-700 uppercase">${escapeHtml(ent.tema)}</span>
+                            <span class="text-[11px] font-semibold text-slate-600">${skDoneCount}/${spArr.length} SP</span>
                         </div>
-                        <div class="p-3 space-y-2">
-                            ${spItemsHtml}
-                        </div>
+                        <p class="text-xs font-bold text-slate-800">${escapeHtml(ent.sk)}</p>
+                        <div class="space-y-1">${spRows}</div>
                     </div>
                 `;
             }).join('');
-        }
 
-        function loadSavedRecord(id) {
-            const rec = savedRecords.find(r => r.id === id);
-            if (!rec) return;
+            const skPct = totalSk > 0 ? Math.round((doneSk / totalSk) * 100) : 0;
+            const spPct = totalSp > 0 ? Math.round((doneSp / totalSp) * 100) : 0;
 
-            document.getElementById('in-tarikh').value = rec.tarikh;
-            updateDayFromDate(rec.tarikh);
-            document.getElementById('in-kelas').value = rec.kelas;
-            document.getElementById('in-masa-mula').value = rec.masaMula;
-            document.getElementById('in-masa-tamat').value = rec.masaTamat;
+            document.getElementById('stat-card-sk-count').textContent = `${doneSk} / ${totalSk}`;
+            document.getElementById('stat-card-sk-pct').textContent = `${skPct}%`;
+            document.getElementById('stat-card-sk-bar').style.width = `${skPct}%`;
 
-            document.getElementById('sel-subjek').value = rec.subjek;
-            populateTemaDropdown();
-            document.getElementById('sel-tema').value = rec.tema;
-            populateSkDropdown();
-            document.getElementById('sel-sk').value = rec.sk;
-            populateSpDropdown();
+            document.getElementById('stat-card-sp-count').textContent = `${doneSp} / ${totalSp}`;
+            document.getElementById('stat-card-sp-pct').textContent = `${spPct}%`;
+            document.getElementById('stat-card-sp-bar').style.width = `${spPct}%`;
 
-            const savedSpArray = Array.isArray(rec.sp) ? rec.sp : [rec.sp];
-            document.querySelectorAll('input[name="sp-item"]').forEach(cb => {
-                cb.checked = savedSpArray.includes(cb.value);
-            });
-
-            document.getElementById('in-objektif').value = rec.objektif;
-            document.getElementById('in-aktiviti').value = rec.aktiviti;
-            document.getElementById('in-refleksi').value = rec.refleksi;
-
-            document.querySelectorAll('input[name="emk"]').forEach(cb => cb.checked = rec.emk?.includes(cb.value));
-            document.querySelectorAll('input[name="nilai"]').forEach(cb => cb.checked = rec.nilai?.includes(cb.value));
-            document.querySelectorAll('input[name="bbm"]').forEach(cb => cb.checked = rec.bbm?.includes(cb.value));
-            document.querySelectorAll('input[name="tp"]').forEach(cb => cb.checked = rec.tp?.includes(cb.value));
-
-            updatePreview();
-            closeModal('modal-rekod');
-            showToast('Rekod RPH berjaya dimuatkan.');
-        }
-
-        function deleteSavedRecord(id) {
-            savedRecords = savedRecords.filter(r => r.id !== id);
-            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
-            updateRecordCounter();
-            updateDskpIndicators();
-            populateSpDropdown();
-            renderSavedRecordsList();
-            showToast('Rekod dipadam & statistik dikemas kini.');
-        }
-
-        function resetDailyForm() {
-            document.getElementById('in-objektif').value = '';
-            document.getElementById('in-aktiviti').value = '';
-            document.getElementById('in-refleksi').value = '';
-            initDateAndDay();
-            updatePreview();
-            showToast('Borang harian dikosongkan. Maklumat guru & data DSKP dikekalkan.');
+            document.getElementById('stat-card-rem-count').textContent = Math.max(0, totalSp - doneSp);
+            document.getElementById('stat-detail-list').innerHTML = detailHtml || '<p class="text-center text-xs text-slate-400 py-6">Tiada data DSKP untuk subjek ini.</p>';
         }
 
         // ==========================================
-        // 8. UTILITI NOTIFIKASI & KESELAMATAN HTML
+        // 7B. FUNGSI KELUAR SISTEM & INGATAN SIMPANAN / BACKUP
         // ==========================================
+        function downloadFullSystemBackup() {
+            const backupPayload = {
+                backupVersion: '1.0',
+                exportedAt: new Date().toISOString(),
+                profile: {
+                    sekolah: document.getElementById('in-sekolah').value.trim(),
+                    guru: document.getElementById('in-guru').value.trim(),
+                    minggu: document.getElementById('in-minggu').value.trim(),
+                    kelas: document.getElementById('in-kelas').value.trim(),
+                    logoBase64: schoolLogoBase64 || '',
+                    logoSize: schoolLogoSize || 60
+                },
+                dskpData: dskpData,
+                savedRecords: savedRecords
+            };
+
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const todayStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `BACKUP-PENUH-eRPH-${todayStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            const statusEl = document.getElementById('exited-backup-status');
+            if (statusEl) {
+                statusEl.textContent = `✓ Fail sandaran BACKUP-PENUH-eRPH-${todayStr}.json telah dimuat turun.`;
+            }
+            showToast('Fail Backup Penuh (.json) berjaya dimuat turun untuk simpanan selamat!');
+        }
+
+        function restoreFullSystemBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        const added = mergeDskpEntries(parsed);
+                        localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                        populateSubjekDropdown();
+                        updateDskpIndicators();
+                        showToast(`Berjaya memulihkan ${added} entri DSKP daripada fail JSON.`);
+                        return;
+                    }
+
+                    if (parsed && (Array.isArray(parsed.dskpData) || Array.isArray(parsed.savedRecords))) {
+                        if (parsed.profile) {
+                            if (parsed.profile.sekolah) {
+                                document.getElementById('in-sekolah').value = parsed.profile.sekolah;
+                                localStorage.setItem('erph_sekolah', parsed.profile.sekolah);
+                            }
+                            if (parsed.profile.guru) {
+                                document.getElementById('in-guru').value = parsed.profile.guru;
+                                localStorage.setItem('erph_guru', parsed.profile.guru);
+                            }
+                            if (parsed.profile.minggu) {
+                                document.getElementById('in-minggu').value = parsed.profile.minggu;
+                                localStorage.setItem('erph_minggu', parsed.profile.minggu);
+                            }
+                            if (parsed.profile.kelas) {
+                                document.getElementById('in-kelas').value = parsed.profile.kelas;
+                                localStorage.setItem('erph_kelas', parsed.profile.kelas);
+                            }
+                            if (parsed.profile.logoBase64) {
+                                schoolLogoBase64 = parsed.profile.logoBase64;
+                                schoolLogoSize = parsed.profile.logoSize || 60;
+                                localStorage.setItem('erph_school_logo', schoolLogoBase64);
+                                localStorage.setItem('erph_school_logo_size', String(schoolLogoSize));
+                                applySchoolLogoUI();
+                            }
+                        }
+
+                        if (Array.isArray(parsed.dskpData)) {
+                            mergeDskpEntries(parsed.dskpData);
+                            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                        }
+
+                        if (Array.isArray(parsed.savedRecords)) {
+                            const existingIds = new Set(savedRecords.map(r => r.id));
+                            parsed.savedRecords.forEach(rec => {
+                                if (rec && rec.id && !existingIds.has(rec.id)) {
+                                    savedRecords.push(rec);
+                                }
+                            });
+                            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
+                        }
+
+                        populateSubjekDropdown();
+                        updateRecordCounter();
+                        updateDskpIndicators();
+                        renderSavedRecordsList();
+                        updatePreview();
+                        markAsSavedState();
+                        showToast('Pemulihan Backup Penuh (DSKP, Rekod RPH & Profil) berjaya!');
+                    } else {
+                        showToast('Format fail backup tidak sah.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca fail backup JSON.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function requestExitSystem() {
+            const subjek = document.getElementById('sel-subjek').value || '-';
+            const tarikh = formatDateMalay(document.getElementById('in-tarikh').value);
+            const kelas = document.getElementById('in-kelas').value.trim() || '-';
+            const unsavedAlert = document.getElementById('exit-unsaved-alert');
+            const titleEl = document.getElementById('exit-modal-title');
+
+            if (hasUnsavedChanges) {
+                if (unsavedAlert) unsavedAlert.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = 'Ingatan: Simpan Perubahan & Muat Turun Backup';
+            } else {
+                if (unsavedAlert) unsavedAlert.classList.add('hidden');
+                if (titleEl) titleEl.textContent = 'Ingatan Sandaran Data (Backup) Sebelum Keluar';
+            }
+
+            document.getElementById('exit-summary-subjek').textContent = `• Subjek Semasa: ${subjek}`;
+            document.getElementById('exit-summary-tarikh').textContent = `• Tarikh & Kelas: ${tarikh} (${kelas})`;
+            document.getElementById('exit-summary-counts').textContent = `• Storan Semasa: ${savedRecords.length} Rekod RPH & ${dskpData.length} Entri SK DSKP`;
+            openModal('modal-exit-confirm');
+        }
+
+        function saveBackupAndExitSystem() {
+            saveCurrentRPH(true);
+            downloadFullSystemBackup();
+            closeModal('modal-exit-confirm');
+            executeExitScreen(true);
+        }
+
+        function saveAndExitSystem() {
+            saveCurrentRPH(true);
+            closeModal('modal-exit-confirm');
+            showToast('Rekod e-RPH telah disimpan.');
+            executeExitScreen(false);
+        }
+
+        function confirmExitWithoutSave() {
+            markAsSavedState();
+            closeModal('modal-exit-confirm');
+            executeExitScreen(false);
+        }
+
+        function executeExitScreen(backupDownloaded = false) {
+            document.getElementById('exited-record-total').textContent = savedRecords.length;
+            document.getElementById('exited-dskp-total').textContent = dskpData.length;
+            const statusEl = document.getElementById('exited-backup-status');
+            if (statusEl) {
+                statusEl.textContent = backupDownloaded
+                    ? '✓ Salinan fail backup penuh (.json) telah dimuat turun ke peranti anda.'
+                    : 'Tip: Anda masih boleh memuat turun fail backup di bawah sebelum menutup tab.';
+            }
+            document.getElementById('screen-exited').classList.remove('hidden');
+        }
+
+        function reenterSystem() {
+            document.getElementById('screen-exited').classList.add('hidden');
+            showToast('Selamat kembali! Data DSKP dan rekod tersimpan sedia digunakan.');
+        }
+
+        // ==========================================
+        // 8. MODAL & UTILITI NOTIFIKASI
+        // ==========================================
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            if (modalId === 'modal-dskp') renderDskpDirectory();
+            if (modalId === 'modal-rekod') renderSavedRecordsList();
+            if (modalId === 'modal-statistik') initStatisticsModal();
+            el.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        }
+
+        function copyTextToClipboard(text, successMessage) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMessage);
+                }).catch(() => fallbackCopyText(text, successMessage));
+            } else {
+                fallbackCopyText(text, successMessage);
+            }
+        }
+
+        function fallbackCopyText(text, successMessage) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMessage);
+        }
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
-            const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
-            
-            toast.className = `${bgColor} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
-            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${escapeHtml(message)}</span>`;
-            
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = `${bgClass} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10 transition-opacity duration-300`;
+            toast.textContent = message;
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.style.opacity = '0';
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         function escapeHtml(str) {
-            if (!str) return '';
+            if (str === null || str === undefined) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/'/g, '&#39;');
         }
     </script>
 </body>
