@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Penjana e-RPH Harian (Malaysia)</title>
+    <!-- Muat turun Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Muat turun Font Inter & Merriweather untuk dokumen rasmi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        
+        /* Gaya Kertas A4 untuk Pratonton */
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            padding: 15mm 15mm;
+            box-sizing: border-box;
+            color: #0f172a;
+        }
+
+        /* Jadual Rasmi e-RPH */
+        .rph-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5pt;
+            line-height: 1.45;
+        }
+        .rph-table th, .rph-table td {
+            border: 1px solid #334155;
+            padding: 7px 10px;
+            vertical-align: top;
+            text-align: left;
+        }
+        .rph-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Pengaturan Cetakan (Print Ready A4) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .a4-paper {
+                width: 100% !important;
+                min-height: auto !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .rph-table th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        /* Skrolbar kemas untuk panel kiri */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Notifikasi Toast (Ganti alert) -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Bar Navigasi Atas -->
+    <header class="no-print bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight leading-tight">Sistem Penjana e-RPH Harian</h1>
+                    <p class="text-xs text-slate-400">Pantas • Mesra Cetakan A4 • Simpanan Automatik</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openModal('modal-dskp')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                    Urus Data DSKP
+                </button>
+                <button onclick="openModal('modal-statistik')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Statistik SK/SP (<span id="nav-sp-pct">0%</span>)
+                </button>
+                <button onclick="openModal('modal-rekod')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                    Rekod RPH (<span id="rekod-count">0</span>)
+                </button>
+                <button onclick="saveCurrentRPH()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    Simpan Rekod
+                </button>
+                <button onclick="exportToWord()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    Simpan Word (.doc)
+                </button>
+                <button onclick="printOrSavePdf()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Cetak / Simpan PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama: Dua Lajur -->
+    <main class="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+        
+        <!-- PANEL KIRI: BORANG INPUT & KAWALAN -->
+        <aside class="no-print w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 p-5 overflow-y-auto lg:h-[calc(100vh-64px)] lg:sticky lg:top-[64px] shrink-0 space-y-6">
+            
+            <!-- Bahagian 1: Maklumat Asas Guru & Kelas -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> 1. Maklumat Asas & Jadual
+                    </h2>
+                    <button onclick="resetDailyForm()" class="text-xs text-rose-600 hover:text-rose-700 font-medium underline">
+                        Reset Borang Harian
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah <span class="text-[10px] font-normal text-slate-400">(Disimpan automatik)</span></label>
+                    <input type="text" id="in-sekolah" placeholder="Contoh: SMK Taman Sri Muda" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                </div>
+
+                <!-- Muat Naik & Tetapan Logo Sekolah -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/90 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-semibold text-slate-700">Logo / Lencana Sekolah <span class="text-[10px] font-normal text-slate-400">(Kekal disimpan)</span></label>
+                        <button type="button" id="btn-remove-logo" onclick="removeSchoolLogo()" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+                            Padam Logo
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div id="mini-logo-box" class="w-12 h-12 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                            <img id="mini-logo-img" src="" alt="Logo" class="hidden w-full h-full object-contain p-1">
+                            <span id="mini-logo-placeholder" class="text-[10px] text-slate-400 text-center leading-tight px-1">Tiada Logo</span>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold cursor-pointer transition shadow-2xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                Muat Naik Logo
+                                <input type="file" id="in-logo-file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] text-slate-500">Saiz Cetakan:</span>
+                                <select id="sel-logo-size" onchange="changeLogoSize()" class="px-2 py-0.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="45">Kecil (45px)</option>
+                                    <option value="60" selected>Sederhana (60px)</option>
+                                    <option value="75">Besar (75px)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
+                        <input type="text" id="in-guru" placeholder="Cikgu Ahmad bin Ali" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Minggu Persekolahan</label>
+                        <input type="text" id="in-minggu" value="Minggu 12" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh PdPc</label>
+                        <input type="date" id="in-tarikh" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Hari (Auto)</label>
+                        <input type="text" id="in-hari" readonly class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 text-slate-600 rounded-lg font-medium">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                        <input type="text" id="in-kelas" placeholder="4 Bestari" value="4 Bestari" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Masa Mula</label>
+                        <input type="time" id="in-masa-mula" value="08:00" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Masa Tamat</label>
+                        <input type="time" id="in-masa-tamat" value="09:00" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bahagian 2: Kurikulum & DSKP Pintar -->
+            <section class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> 2. Pilihan DSKP Pintar
+                    </h2>
+                    <button onclick="openModal('modal-dskp')" class="text-xs text-blue-600 hover:underline font-medium">+ Tambah SK/SP</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                    <select id="sel-subjek" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-medium"></select>
+                </div>
+
+                <!-- Kad Indikator Ringkas Pelaksanaan SK & SP Subjek -->
+                <div class="bg-white p-3 rounded-lg border border-blue-100 shadow-2xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+                            Indikator Liputan DSKP Subjek
+                        </span>
+                        <button type="button" onclick="openModal('modal-statistik')" class="text-[11px] font-semibold text-blue-600 hover:underline">
+                            Lihat Perincian →
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200/70">
+                            <div class="flex justify-between items-center text-[10px] font-semibold text-slate-600 mb-1">
+                                <span>SK Dilaksana</span>
+                                <span id="mini-sk-stat" class="text-blue-700 font-bold">0/0 (0%)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                <div id="mini-sk-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded border border-slate-200/70">
+                            <div class="flex justify-between items-center text-[10px] font-semibold text-slate-600 mb-1">
+                                <span>SP Dilaksana</span>
+                                <span id="mini-sp-stat" class="text-emerald-700 font-bold">0/0 (0%)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                <div id="mini-sp-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tema / Tajuk</label>
+                    <select id="sel-tema" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Standard Kandungan (SK)</label>
+                    <select id="sel-sk" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-600">Standard Pembelajaran (SP) <span class="text-[10px] font-normal text-slate-500">(Boleh pilih lebih dari satu)</span></label>
+                    </div>
+                    <div id="sp-checkbox-container" class="max-h-44 overflow-y-auto bg-white border border-slate-300 rounded-lg p-2.5 space-y-2 text-xs"></div>
+                </div>
+            </section>
+
+            <!-- Bahagian 3: Objektif & Aktiviti PdPc -->
+            <section class="space-y-3">
+                <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 3. Objektif & Aktiviti PdPc
+                </h2>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-600">Objektif Pembelajaran</label>
+                        <button type="button" onclick="generateAutoObjective()" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-md border border-indigo-200 transition flex items-center gap-1">
+                            ✨ Jana Objektif Automatik
+                        </button>
+                    </div>
+                    <textarea id="in-objektif" rows="3" placeholder="Pada akhir pengajaran dan pembelajaran, murid dapat..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-600">Aktiviti Pengajaran & Pembelajaran</label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="copyAiActivityPrompt()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-md border border-slate-300 transition" title="Salin prompt aktiviti pantas untuk Gemini/ChatGPT">
+                                📋 Prompt AI
+                            </button>
+                            <button type="button" onclick="insertPak21Template()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-md border border-slate-300 transition">
+                                ⚡ Templat 60m
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kad Pembantu Cadangan Aktiviti AI (< 20 Minit) -->
+                    <div class="mb-2 bg-gradient-to-r from-amber-50/90 via-orange-50/70 to-yellow-50/70 p-3 rounded-xl border border-amber-200/90 space-y-2.5 shadow-2xs">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-amber-600 text-white text-[11px]">AI</span>
+                                Cadangan Aktiviti Praktikal (&lt; 20 Minit)
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200">
+                                Mikro PdPc • 15–20 Minit
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Tempoh Sasaran</label>
+                                <select id="sel-ai-duration" class="w-full px-2 py-1 text-xs bg-white border border-amber-200 rounded-lg font-medium outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="15">15 Minit (Sangat Pantas)</option>
+                                    <option value="20" selected>20 Minit (Praktikal &amp; Padat)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Kaedah Pelaksanaan</label>
+                                <select id="sel-ai-method" class="w-full px-2 py-1 text-xs bg-white border border-amber-200 rounded-lg font-medium outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="auto">Auto (Ikut Konteks SK/SP)</option>
+                                    <option value="amali">Latih Tubi / Amali Pantas</option>
+                                    <option value="kumpulan">Aktiviti Kumpulan / Stesen</option>
+                                    <option value="perbincangan">Sumbang Saran / Kad Situasi</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="generateSmartAiActivity()" class="w-full py-1.5 px-3 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center justify-center gap-1.5">
+                            <span>✨ Jana Cadangan Aktiviti AI (&lt; 20 Minit)</span>
+                        </button>
+                    </div>
+
+                    <textarea id="in-aktiviti" rows="7" placeholder="Klik 'Jana Cadangan Aktiviti AI (< 20 Minit)' di atas untuk menjana aktiviti praktikal berdasarkan SK & SP..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+            </section>
+
+            <!-- Bahagian 4: EMK, Nilai & BBM -->
+            <section class="space-y-3">
+                <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 4. Elemen Merentas Kurikulum & BBM
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">EMK (Elemen Merentas Kurikulum)</label>
+                    <div id="group-emk" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nilai Murni</label>
+                    <div id="group-nilai" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bahan Bantu Mengajar (BBM)</label>
+                    <div id="group-bbm" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahap Penguasaan (PBD)</label>
+                    <div id="group-tp" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </section>
+
+            <!-- Bahagian 5: Refleksi / Impak -->
+            <section class="space-y-3 pb-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> 5. Refleksi / Impak PdPc
+                    </h2>
+                    <button type="button" onclick="copyAiReflectionPrompt()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-md border border-slate-300 transition flex items-center gap-1" title="Salin arahan lengkap untuk ditampal ke Gemini/ChatGPT">
+                        📋 Salin Prompt AI Lanjut
+                    </button>
+                </div>
+
+                <!-- Kad Pembantu Refleksi & Intervensi AI -->
+                <div class="bg-gradient-to-br from-indigo-50/90 via-blue-50/70 to-emerald-50/60 p-3.5 rounded-xl border border-indigo-200/80 space-y-3 shadow-2xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white text-[11px]">AI</span>
+                            Pembantu Refleksi &amp; Intervensi AI
+                        </span>
+                        <span id="ai-percent-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
+                            87.5% Menguasai
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700">Bil. Murid Menguasai</label>
+                            <input type="number" id="in-capai" value="28" min="0" oninput="updateAiAchievementBadge()" class="w-full mt-1 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700">Jumlah Murid Hadir</label>
+                            <input type="number" id="in-hadir" value="32" min="1" oninput="updateAiAchievementBadge()" class="w-full mt-1 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <label class="block text-[11px] font-semibold text-slate-700">Status PdPc</label>
+                            <select id="sel-status-pdpc" class="w-full mt-1 px-2 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none font-medium">
+                                <option value="lancar">Berjalan Lancar</option>
+                                <option value="ulang_kaji">Perlu Ulang Kaji</option>
+                                <option value="tangguh_aktiviti">Ditangguhkan - Aktiviti Sekolah</option>
+                                <option value="tangguh_cuti">Ditangguhkan - Cuti/Urusan Rasmi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1.5">Fokus Penambahbaikan / Kekangan Utama</label>
+                        <div id="group-fokus-ai" class="flex flex-wrap gap-1.5">
+                            <label class="cursor-pointer select-none">
+                                <input type="radio" name="fokus-ai" value="kemahiran_asas" checked class="peer hidden">
+                                <span class="inline-block px-2.5 py-1 text-[11px] font-medium rounded-full border border-indigo-200 bg-white text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                    Penguasaan Kemahiran Asas
+                                </span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="radio" name="fokus-ai" value="masa_peralatan" class="peer hidden">
+                                <span class="inline-block px-2.5 py-1 text-[11px] font-medium rounded-full border border-indigo-200 bg-white text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                    Pengurusan Masa &amp; Peralatan
+                                </span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="radio" name="fokus-ai" value="murid_pasif" class="peer hidden">
+                                <span class="inline-block px-2.5 py-1 text-[11px] font-medium rounded-full border border-indigo-200 bg-white text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                    Penglibatan Murid Pasif
+                                </span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="radio" name="fokus-ai" value="pembezaan_aras" class="peer hidden">
+                                <span class="inline-block px-2.5 py-1 text-[11px] font-medium rounded-full border border-indigo-200 bg-white text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                    Pembezaan Aras Keupayaan
+                                </span>
+                            </label>
+                            <label class="cursor-pointer select-none">
+                                <input type="radio" name="fokus-ai" value="tiada_kekangan" class="peer hidden">
+                                <span class="inline-block px-2.5 py-1 text-[11px] font-medium rounded-full border border-indigo-200 bg-white text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">
+                                    Tiada Kekangan / Pengayaan
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="generateSmartAiReflection()" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-1.5">
+                        <span>✨ Jana Refleksi &amp; Cadangan AI</span>
+                    </button>
+                </div>
+
+                <textarea id="in-refleksi" rows="6" placeholder="Klik 'Jana Refleksi & Cadangan AI' di atas untuk menjana refleksi lengkap beserta cadangan penambahbaikan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+            </section>
+        </aside>
+
+        <!-- PANEL KANAN: PRATONTON RASMI A4 -->
+        <section class="print-container flex-1 p-4 sm:p-8 overflow-x-auto bg-slate-200/70 flex flex-col items-center">
+            <div class="no-print w-full max-w-[210mm] mb-3 flex items-center justify-between text-xs text-slate-600">
+                <span class="flex items-center gap-1.5 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Pratonton Langsung Format A4 (Sedia Dicetak)
+                </span>
+                <span>Saiz Kertas: 210mm × 297mm</span>
+            </div>
+
+            <!-- Kertas A4 Rasmi -->
+            <div class="a4-paper" id="rph-document">
+                <!-- Kepala Surat Rasmi RPH -->
+                <div class="border-b-2 border-slate-800 pb-3 mb-4 flex items-center justify-between gap-4">
+                    <div id="prev-header-left" class="flex items-center gap-3.5 flex-1">
+                        <div id="prev-logo-wrapper" class="hidden shrink-0">
+                            <img id="prev-logo-img" src="" alt="Logo Sekolah" style="height: 60px; width: auto; object-fit: contain;">
+                        </div>
+                        <div id="prev-title-block">
+                            <h2 id="prev-sekolah" class="text-base font-bold uppercase tracking-wide text-slate-900 leading-snug">NAMA SEKOLAH</h2>
+                            <p class="text-sm font-semibold text-slate-700 mt-0.5">RANCANGAN PENGAJARAN HARIAN (e-RPH)</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs text-slate-600 shrink-0">
+                        <p class="font-bold text-slate-800 text-sm" id="prev-minggu">Minggu 12</p>
+                        <p id="prev-guru" class="mt-0.5 font-medium">Nama Guru</p>
+                    </div>
+                </div>
+
+                <!-- Jadual Maklumat Am -->
+                <table class="rph-table mb-4">
+                    <tr>
+                        <th style="width: 18%;">MATA PELAJARAN</th>
+                        <td style="width: 32%;" id="prev-subjek" class="font-semibold"></td>
+                        <th style="width: 18%;">TARIKH / HARI</th>
+                        <td style="width: 32%;"><span id="prev-tarikh"></span> (<span id="prev-hari"></span>)</td>
+                    </tr>
+                    <tr>
+                        <th>KELAS</th>
+                        <td id="prev-kelas"></td>
+                        <th>MASA</th>
+                        <td id="prev-masa"></td>
+                    </tr>
+                    <tr>
+                        <th>TEMA / TAJUK</th>
+                        <td colspan="3" id="prev-tema" class="font-medium"></td>
+                    </tr>
+                </table>
+
+                <!-- Jadual Kandungan Kurikulum & PdPc -->
+                <table class="rph-table mb-4">
+                    <tr>
+                        <th style="width: 26%;">STANDARD KANDUNGAN (SK)</th>
+                        <td id="prev-sk"></td>
+                    </tr>
+                    <tr>
+                        <th>STANDARD PEMBELAJARAN (SP)</th>
+                        <td id="prev-sp" class="whitespace-pre-line"></td>
+                    </tr>
+                    <tr>
+                        <th>OBJEKTIF PEMBELAJARAN</th>
+                        <td id="prev-objektif" class="whitespace-pre-line"></td>
+                    </tr>
+                    <tr>
+                        <th>AKTIVITI PENGAJARAN &amp; PEMBELAJARAN (PdPc)</th>
+                        <td id="prev-aktiviti" class="whitespace-pre-line min-h-[140px]"></td>
+                    </tr>
+                    <tr>
+                        <th>ELEMEN MERENTAS KURIKULUM (EMK)</th>
+                        <td id="prev-emk">-</td>
+                    </tr>
+                    <tr>
+                        <th>NILAI MURNI</th>
+                        <td id="prev-nilai">-</td>
+                    </tr>
+                    <tr>
+                        <th>BAHAN BANTU MENGAJAR (BBM)</th>
+                        <td id="prev-bbm">-</td>
+                    </tr>
+                    <tr>
+                        <th>TAHAP PENGUASAAN (PBD)</th>
+                        <td id="prev-tp">-</td>
+                    </tr>
+                    <tr>
+                        <th>REFLEKSI / IMPAK</th>
+                        <td id="prev-refleksi" class="whitespace-pre-line"></td>
+                    </tr>
+                </table>
+
+                <!-- Ruangan Tandatangan / Pengesahan Pentadbir -->
+                <div class="mt-8 pt-4 grid grid-cols-2 gap-12 text-xs text-slate-700">
+                    <div>
+                        <p class="mb-10">Disediakan oleh:</p>
+                        <div class="border-t border-slate-400 pt-1 w-4/5">
+                            <p class="font-bold uppercase" id="prev-sign-guru">NAMA GURU</p>
+                            <p>Guru Mata Pelajaran</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="mb-10">Disemak / Disahkan oleh:</p>
+                        <div class="border-t border-slate-400 pt-1 w-4/5">
+                            <p class="font-bold uppercase">PENTADBIR SEKOLAH</p>
+                            <p>Guru Besar / Penolong Kanan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: URUS DATA DSKP -->
+    <div id="modal-dskp" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg">Pengurusan Pangkalan Data DSKP</h3>
+                    <p class="text-xs text-slate-400">Tambah atau sunting subjek, tema, SK dan SP anda sendiri</p>
+                </div>
+                <button onclick="closeModal('modal-dskp')" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- Borang Tambah Item DSKP Baru -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <h4 class="font-bold text-sm text-slate-800">Tambah Entri SK &amp; SP Baharu</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran (Contoh: Matematik Tahun 3)</label>
+                            <input type="text" id="new-dskp-subjek" placeholder="Sains Tahun 4" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tema / Tajuk</label>
+                            <input type="text" id="new-dskp-tema" placeholder="1.0 Kemahiran Saintifik" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Standard Kandungan (SK)</label>
+                        <input type="text" id="new-dskp-sk" placeholder="1.1 Kemahiran Proses Sains" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Standard Pembelajaran (SP)</label>
+                        <input type="text" id="new-dskp-sp" placeholder="1.1.1 Memerhati dengan menggunakan semua deria yang terlibat..." class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg">
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="addNewDskpEntry()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition">
+                            + Simpan ke Pangkalan Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Senarai Data Sedia Ada -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 class="font-bold text-sm text-slate-800">Senarai Data DSKP Tersimpan</h4>
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportDskpJson()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300">
+                                ⬇ Export JSON
+                            </button>
+                            <label class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 cursor-pointer">
+                                ⬆ Import JSON
+                                <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importDskpJson(event)">
+                            </label>
+                            <button onclick="resetDefaultDskp()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg border border-rose-200">
+                                Pulih Data Asal
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dskp-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: STATISTIK & INDIKATOR PELAKSANAAN SK / SP -->
+    <div id="modal-statistik" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <span>📊</span> Indikator &amp; Statistik Pelaksanaan SK dan SP
+                    </h3>
+                    <p class="text-xs text-slate-400">Dipantau secara automatik berdasarkan e-RPH yang telah disimpan &amp; dijana</p>
+                </div>
+                <button onclick="closeModal('modal-statistik')" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                <!-- Penapis Subjek & Kelas -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <label class="text-xs font-bold text-slate-700">Subjek:</label>
+                        <select id="stat-subjek-filter" onchange="renderDskpStatisticsModal()" class="px-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg font-medium outline-none focus:ring-2 focus:ring-blue-500"></select>
+                        <label class="text-xs font-bold text-slate-700 ml-1">Kelas:</label>
+                        <select id="stat-kelas-filter" onchange="renderDskpStatisticsModal()" class="px-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg font-medium outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="ALL">Semua Kelas</option>
+                        </select>
+                    </div>
+                    <div class="text-[11px] text-slate-500">
+                        *Status dikemas kini setiap kali <strong>Simpan Rekod</strong>, <strong>Simpan Word</strong> atau <strong>Cetak PDF</strong> ditekan.
+                    </div>
+                </div>
+
+                <!-- Kad Ringkasan KPI Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/60">
+                        <p class="text-xs font-semibold text-blue-800 uppercase tracking-wide">Standard Kandungan (SK)</p>
+                        <div class="mt-1 flex items-baseline justify-between">
+                            <span id="stat-card-sk-count" class="text-2xl font-bold text-blue-950">0 / 0</span>
+                            <span id="stat-card-sk-pct" class="text-sm font-bold text-blue-700">0%</span>
+                        </div>
+                        <div class="w-full bg-blue-200/70 h-2 rounded-full mt-2 overflow-hidden">
+                            <div id="stat-card-sk-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60">
+                        <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Standard Pembelajaran (SP)</p>
+                        <div class="mt-1 flex items-baseline justify-between">
+                            <span id="stat-card-sp-count" class="text-2xl font-bold text-emerald-950">0 / 0</span>
+                            <span id="stat-card-sp-pct" class="text-sm font-bold text-emerald-700">0%</span>
+                        </div>
+                        <div class="w-full bg-emerald-200/70 h-2 rounded-full mt-2 overflow-hidden">
+                            <div id="stat-card-sp-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60">
+                        <p class="text-xs font-semibold text-amber-800 uppercase tracking-wide">SP Belum Dilaksanakan</p>
+                        <div class="mt-1 flex items-baseline justify-between">
+                            <span id="stat-card-rem-count" class="text-2xl font-bold text-amber-950">0</span>
+                            <span class="text-xs font-semibold text-amber-700">Baki SP</span>
+                        </div>
+                        <p class="text-[11px] text-amber-800/80 mt-2">Merujuk baki SP dalam DSKP subjek dipilih.</p>
+                    </div>
+                </div>
+
+                <!-- Senarai Terperinci Status Setiap SK & SP -->
+                <div class="space-y-3" id="stat-detail-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SEJARAH REKOD RPH -->
+    <div id="modal-rekod" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg">Sejarah Rekod e-RPH Tersimpan</h3>
+                    <p class="text-xs text-slate-400">Klik mana-mana rekod untuk memuatkan semula ke paparan A4</p>
+                </div>
+                <button onclick="closeModal('modal-rekod')" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="rekod-list-container" class="p-6 overflow-y-auto space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. PANGKALAN DATA DSKP LALAI & PEMBOLEHUBAH GLOBAL
+        // ==========================================
+        const DEFAULT_DSKP = [
+            {
+                id: 'pj1-1',
+                subjek: 'Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1',
+                tema: 'Bidang Kemahiran: Gimnastik Asas',
+                sk: '1.1 Melakukan kemahiran lantunan dan layangan di atas trampolin.',
+                sp: [
+                    '1.1.1 Membuat bentuk badan tuck, pike dan straddle semasa layangan di atas trampolin.',
+                    '1.1.2 Melakukan pelbagai putaran semasa melakukan layangan di atas trampolin.',
+                    '1.1.3 Mereka cipta rutin pergerakan berdasarkan kemahiran lantunan, putaran dan bentuk badan di atas trampolin.',
+                    '1.1.4 Melakukan persembahan rutin yang telah direka cipta.'
+                ]
+            },
+            {
+                id: 'pj1-2',
+                subjek: 'Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1',
+                tema: 'Bidang Kemahiran: Kategori Serangan - Bola Sepak',
+                sk: '1.3 Melakukan kemahiran asas bola sepak dengan lakuan yang betul.',
+                sp: [
+                    '1.3.1 Melakukan kemahiran menghantar bola secara leret, lambung dan menanduk dalam situasi permainan.',
+                    '1.3.2 Melakukan kemahiran menyerkap bola leret dan bola tinggi dalam situasi permainan.',
+                    '1.3.3 Melakukan kemahiran mengelecek bola dalam situasi permainan.'
+                ]
+            },
+            {
+                id: 'pk1-1',
+                subjek: 'Pendidikan Jasmani dan Pendidikan Kesihatan Tingkatan 1',
+                tema: 'Pendidikan Kesihatan: 1.0 Kesihatan Diri dan Reproduktif',
+                sk: '1.1 Kemahiran membuat keputusan dalam konteks kesihatan diri dan reproduktif',
+                sp: [
+                    '1.1.1 Mengetahui maksud perkembangan seksual sekunder dari aspek fizikal.',
+                    '1.1.2 Mengaplikasikan cara mengurus perkembangan seksual sekunder dari aspek fizikal.'
+                ]
+            },
+            {
+                id: 'bm4-1',
+                subjek: 'Bahasa Melayu Tahun 4',
+                tema: 'Tema 1: Kemasyarakatan',
+                sk: '1.1 Mendengar dan memberikan respons semasa berkomunikasi dalam situasi formal dan tidak formal.',
+                sp: [
+                    '1.1.1 Mendengar, mengecam sebutan, dan menyebut sesuatu yang diujarkan semula dalam situasi tidak formal.',
+                    '1.1.2 Mendengar, memahami dan memberikan respons terhadap ujaran yang terdapat dalam situasi tidak formal.'
+                ]
+            }
+        ];
+
+        const EMK_OPTIONS = ['Bahasa', 'Kelestarian Alam Sekitar', 'Nilai Murni', 'Sains dan Teknologi', 'Patriotisme', 'Kreativiti dan Inovasi', 'Keusahawanan', 'TMK', 'Kelestarian Global', 'Pendidikan Kewangan'];
+        const NILAI_OPTIONS = ['Kerjasama', 'Berdikari', 'Hormat-menghormati', 'Kasih Sayang', 'Kejujuran', 'Kerajinan', 'Keberanian', 'Rasional', 'Kesederhanaan', 'Kebersihan Fizikal & Mental'];
+        const BBM_OPTIONS = ['Buku Teks', 'Lembaran Kerja', 'Slaid / LCD', 'Video / Audio', 'Kad Imbasan', 'Peralatan Sukan', 'Peta Pemikiran i-Think', 'Peranti / Chromebook'];
+        const TP_OPTIONS = ['TP 1', 'TP 2', 'TP 3', 'TP 4', 'TP 5', 'TP 6'];
+
+        let dskpData = [];
+        let savedRecords = [];
+        let schoolLogoBase64 = '';
+        let schoolLogoSize = 60;
+
+        // ==========================================
+        // 2. PEMULAAN APLIKASI & MUAT DATA SIMPANAN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderCheckboxGroup('group-emk', 'emk', EMK_OPTIONS, ['Nilai Murni', 'Kreativiti dan Inovasi']);
+            renderCheckboxGroup('group-nilai', 'nilai', NILAI_OPTIONS, ['Kerjasama']);
+            renderCheckboxGroup('group-bbm', 'bbm', BBM_OPTIONS, ['Buku Teks', 'Peralatan Sukan']);
+            renderCheckboxGroup('group-tp', 'tp', TP_OPTIONS, ['TP 3', 'TP 4']);
+
+            loadLocalData();
+            await tryAutoFetchExternalJson();
+
+            populateSubjekDropdown();
+            initDateAndDay();
+            attachRealtimeListeners();
+            updateRecordCounter();
+            updateDskpIndicators();
+            updateAiAchievementBadge();
+            updatePreview();
+        });
+
+        function normalizeDskpArray(arr) {
+            return arr.map((item, idx) => ({
+                id: item.id || ('dskp-' + idx + '-' + Date.now()),
+                subjek: item.subjek || 'Subjek Umum',
+                tema: item.tema || 'Tema Umum',
+                sk: item.sk || '-',
+                sp: Array.isArray(item.sp) ? item.sp : (item.sp ? [item.sp] : [])
+            }));
+        }
+
+        function loadLocalData() {
+            try {
+                const storedDskp = localStorage.getItem('erph_dskp_data');
+                dskpData = storedDskp ? normalizeDskpArray(JSON.parse(storedDskp)) : normalizeDskpArray(DEFAULT_DSKP);
+            } catch (e) {
+                dskpData = normalizeDskpArray(DEFAULT_DSKP);
+            }
+
+            try {
+                const storedRecords = localStorage.getItem('erph_saved_records');
+                savedRecords = storedRecords ? JSON.parse(storedRecords) : [];
+            } catch (e) {
+                savedRecords = [];
+            }
+
+            // Pulihkan profil guru, sekolah, kelas dan logo sekolah
+            const savedSekolah = localStorage.getItem('erph_sekolah');
+            const savedGuru = localStorage.getItem('erph_guru');
+            const savedMinggu = localStorage.getItem('erph_minggu');
+            const savedKelas = localStorage.getItem('erph_kelas');
+            const savedLogo = localStorage.getItem('erph_school_logo');
+            const savedLogoSize = localStorage.getItem('erph_school_logo_size');
+
+            if (savedSekolah) document.getElementById('in-sekolah').value = savedSekolah;
+            if (savedGuru) document.getElementById('in-guru').value = savedGuru;
+            if (savedMinggu) document.getElementById('in-minggu').value = savedMinggu;
+            if (savedKelas) document.getElementById('in-kelas').value = savedKelas;
+
+            if (savedLogoSize) {
+                schoolLogoSize = parseInt(savedLogoSize, 10) || 60;
+                const sizeSel = document.getElementById('sel-logo-size');
+                if (sizeSel) sizeSel.value = String(schoolLogoSize);
+            }
+            if (savedLogo) {
+                schoolLogoBase64 = savedLogo;
+                applyLogoToUI();
+            }
+        }
+
+        async function tryAutoFetchExternalJson() {
+            if (localStorage.getItem('erph_dskp_data')) return;
+            try {
+                const res = await fetch('dskp-kssm-pjpk-tingkatan-1-hingga-5.json');
+                if (res.ok) {
+                    const json = await res.json();
+                    if (Array.isArray(json) && json.length > 0) {
+                        dskpData = normalizeDskpArray(json);
+                        localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                    }
+                }
+            } catch (err) {
+                // Abaikan jika dibuka terus tanpa pelayan web
+            }
+        }
+
+        // ==========================================
+        // 3. PENGURUSAN LOGO SEKOLAH
+        // ==========================================
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Optimumkan resolusi logo supaya ringan di localStorage & Word
+                    const maxDim = 240;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    schoolLogoBase64 = canvas.toDataURL('image/png');
+                    localStorage.setItem('erph_school_logo', schoolLogoBase64);
+                    applyLogoToUI();
+                    showToast('Logo sekolah berjaya dimuat naik dan disimpan.');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function changeLogoSize() {
+            schoolLogoSize = parseInt(document.getElementById('sel-logo-size').value, 10) || 60;
+            localStorage.setItem('erph_school_logo_size', String(schoolLogoSize));
+            applyLogoToUI();
+        }
+
+        function removeSchoolLogo() {
+            schoolLogoBase64 = '';
+            localStorage.removeItem('erph_school_logo');
+            const fileIn = document.getElementById('in-logo-file');
+            if (fileIn) fileIn.value = '';
+            applyLogoToUI();
+            showToast('Logo sekolah telah dipadam.');
+        }
+
+        function applyLogoToUI() {
+            const miniImg = document.getElementById('mini-logo-img');
+            const miniPlaceholder = document.getElementById('mini-logo-placeholder');
+            const btnRemove = document.getElementById('btn-remove-logo');
+            const prevWrapper = document.getElementById('prev-logo-wrapper');
+            const prevImg = document.getElementById('prev-logo-img');
+
+            if (schoolLogoBase64) {
+                miniImg.src = schoolLogoBase64;
+                miniImg.classList.remove('hidden');
+                miniPlaceholder.classList.add('hidden');
+                btnRemove.classList.remove('hidden');
+
+                prevImg.src = schoolLogoBase64;
+                prevImg.style.height = schoolLogoSize + 'px';
+                prevWrapper.classList.remove('hidden');
+            } else {
+                miniImg.src = '';
+                miniImg.classList.add('hidden');
+                miniPlaceholder.classList.remove('hidden');
+                btnRemove.classList.add('hidden');
+
+                prevImg.src = '';
+                prevWrapper.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 4. DROPDOWN DSKP BERTINGKAT & CHECKBOX
+        // ==========================================
+        function populateSubjekDropdown() {
+            const selSubjek = document.getElementById('sel-subjek');
+            const subjekList = [...new Set(dskpData.map(item => item.subjek))];
+            selSubjek.innerHTML = subjekList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            populateTemaDropdown();
+            updateDskpIndicators();
+        }
+
+        function populateTemaDropdown() {
+            const currentSubjek = document.getElementById('sel-subjek').value;
+            const selTema = document.getElementById('sel-tema');
+            const temaList = [...new Set(dskpData.filter(i => i.subjek === currentSubjek).map(i => i.tema))];
+            selTema.innerHTML = temaList.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+            populateSkDropdown();
+        }
+
+        function populateSkDropdown() {
+            const currentSubjek = document.getElementById('sel-subjek').value;
+            const currentTema = document.getElementById('sel-tema').value;
+            const selSk = document.getElementById('sel-sk');
+            const skList = [...new Set(dskpData.filter(i => i.subjek === currentSubjek && i.tema === currentTema).map(i => i.sk))];
+            selSk.innerHTML = skList.map(sk => `<option value="${escapeHtml(sk)}">${escapeHtml(sk)}</option>`).join('');
+            populateSpDropdown();
+        }
+
+        function populateSpDropdown() {
+            const currentSubjek = document.getElementById('sel-subjek').value;
+            const currentTema = document.getElementById('sel-tema').value;
+            const currentSk = document.getElementById('sel-sk').value;
+            const container = document.getElementById('sp-checkbox-container');
+
+            const matches = dskpData.filter(i => i.subjek === currentSubjek && i.tema === currentTema && i.sk === currentSk);
+            const spList = matches.flatMap(m => Array.isArray(m.sp) ? m.sp : (m.sp ? [m.sp] : []));
+
+            if (matches.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 italic">Tiada SP ditemui.</p>';
+            } else {
+                const currentSubjekRecs = savedRecords.filter(r => r.subjek === currentSubjek);
+                const doneSpSet = new Set(currentSubjekRecs.flatMap(r => Array.isArray(r.sp) ? r.sp : [r.sp]));
+
+                container.innerHTML = spList.map((spText, index) => {
+                    const isDone = doneSpSet.has(spText);
+                    const badgeHtml = isDone
+                        ? `<span class="inline-block ml-1.5 px-1.5 py-0.2 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded">✓ Selesai</span>`
+                        : `<span class="inline-block ml-1.5 px-1.5 py-0.2 bg-slate-100 text-slate-500 text-[10px] font-medium rounded">Belum</span>`;
+                    return `
+                        <label class="flex items-start gap-2 cursor-pointer hover:bg-slate-50 p-1 rounded">
+                            <input type="checkbox" name="sp-item" value="${escapeHtml(spText)}" ${index === 0 ? 'checked' : ''} onchange="updatePreview()" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700 leading-snug">${escapeHtml(spText)}${badgeHtml}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+            updatePreview();
+        }
+
+        function getSelectedSpList() {
+            return Array.from(document.querySelectorAll('input[name="sp-item"]:checked')).map(cb => cb.value);
+        }
+
+        function renderCheckboxGroup(containerId, name, options, defaultChecked = []) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = options.map(opt => {
+                const isChecked = defaultChecked.includes(opt) ? 'checked' : '';
+                return `
+                    <label class="cursor-pointer select-none">
+                        <input type="checkbox" name="${name}" value="${escapeHtml(opt)}" ${isChecked} onchange="updatePreview()" class="peer hidden">
+                        <span class="inline-block px-2.5 py-1 text-xs font-medium rounded-full border border-slate-200 bg-slate-50 text-slate-600 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">
+                            ${escapeHtml(opt)}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function getCheckedValues(name) {
+            const checked = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
+            return checked.length > 0 ? checked.join(', ') : '-';
+        }
+
+        // ==========================================
+        // 5. PENJANA OBJEKTIF, AKTIVITI & REFLEKSI AI
+        // ==========================================
+        function generateAutoObjective() {
+            const sps = getSelectedSpList();
+            if (sps.length === 0) {
+                showToast('Sila tandakan sekurang-kurangnya satu Standard Pembelajaran (SP).', 'error');
+                return;
+            }
+            const cleanObjectives = sps.map((sp, i) => {
+                const textWithoutCode = sp.replace(/^\d+(\.\d+)*\s*/, '').trim();
+                const formatted = textWithoutCode.charAt(0).toLowerCase() + textWithoutCode.slice(1);
+                return `${i + 1}. ${formatted}`;
+            });
+            document.getElementById('in-objektif').value = `Pada akhir pengajaran dan pembelajaran, murid dapat:\n${cleanObjectives.join('\n')}`;
+            updatePreview();
+            showToast('Objektif pembelajaran dijana daripada SP yang dipilih.');
+        }
+
+        function insertPak21Template() {
+            const tema = document.getElementById('sel-tema').value || 'topik hari ini';
+            const template = `Set Induksi (5 minit):\n- Guru menayangkan rangsangan visual/demonstrasi ringkas berkaitan ${tema} dan bersoal jawab dengan murid.\n\nLangkah 1 - Penerokaan (15 minit):\n- Guru menerangkan konsep asas, teknik lakuan yang betul serta aspek keselamatan.\n- Murid melakukan aktiviti latih tubi berpandu secara berpasangan.\n\nLangkah 2 - Aplikasi PAK-21 (25 minit):\n- Murid dibahagikan kepada kumpulan kecil untuk melaksanakan aktiviti kolaboratif / permainan kecil.\n- Guru membimbing kumpulan dan menilai tahap penguasaan murid (PBD).\n\nPenutup (15 minit):\n- Aktiviti gerak kendur (cooling down) dan rumusan isi pelajaran bersama murid.`;
+            document.getElementById('in-aktiviti').value = template;
+            updatePreview();
+            showToast('Templat aktiviti PAK-21 (60 minit) dimasukkan.');
+        }
+
+        function generateSmartAiActivity() {
+            const sps = getSelectedSpList();
+            if (sps.length === 0) {
+                showToast('Sila tandakan sekurang-kurangnya satu Standard Pembelajaran (SP) dahulu.', 'error');
+                return;
+            }
+
+            const subjek = document.getElementById('sel-subjek').value || '';
+            const tema = document.getElementById('sel-tema').value || 'tajuk hari ini';
+            const sk = document.getElementById('sel-sk').value || '';
+            const duration = parseInt(document.getElementById('sel-ai-duration').value, 10) || 20;
+            const method = document.getElementById('sel-ai-method').value;
+
+            // Bersihkan kod nombor di hadapan SP untuk membentuk fokus tindakan yang jelas
+            const cleanSps = sps.map(sp => sp.replace(/^\d+(\.\d+)*\s*/, '').trim());
+            const fokusUtama = cleanSps.join(' serta ');
+            const fokusRingkas = cleanSps[0].charAt(0).toLowerCase() + cleanSps[0].slice(1);
+
+            // Tentukan pecahan masa (< 20 minit)
+            const tInduksi = duration === 15 ? 2 : 3;
+            const tDemo = duration === 15 ? 4 : 5;
+            const tAmali = duration === 15 ? 7 : 9;
+            const tRumusan = duration === 15 ? 2 : 3;
+
+            // Kesan konteks secara automatik (Pendidikan Jasmani / Amali vs Pendidikan Kesihatan / Teori)
+            const gabunganTeks = `${subjek} ${tema} ${sk} ${fokusUtama}`.toLowerCase();
+            const isPhysicalOrPractical = /(kemahiran|melakukan|gimnastik|trampolin|tarian|bola|sepak|jaring|tampar|badminton|baling|ragbi|takraw|kriket|keranjang|hoki|pingpong|tenis|sofbol|olahraga|lari|lompat|lontar|rejam|rekreasi|senaman|aerobik|kelenturan|otot|segak|hambur|melombol)/.test(gabunganTeks);
+
+            let modeTerpilih = method;
+            if (modeTerpilih === 'auto') {
+                modeTerpilih = isPhysicalOrPractical ? 'amali' : 'perbincangan';
+            }
+
+            let langkahAktiviti = '';
+
+            if (modeTerpilih === 'amali') {
+                langkahAktiviti =
+`1. Permulaan & Keselamatan (${tInduksi} minit):
+- Guru menunjukkan demonstrasi pantas dan memastikan kesediaan keselamatan murid berkaitan ${tema}.
+
+2. Penerokaan Teknik Asas (${tDemo} minit):
+- Guru menerangkan butiran lakuan utama bagi ${fokusRingkas} secara ringkas dan jelas.
+
+3. Latih Tubi Praktikal Berpasangan (${tAmali} minit):
+- Murid melakukan aktiviti latih tubi mudah secara berpasangan/kumpulan kecil bagi menguasai ${fokusUtama} menggunakan peralatan minimum di kawasan terhad.
+- Guru memantau dan memberi maklum balas pembetulan serta-merta (PBD).
+
+4. Penutup & Rumusan Pantas (${tRumusan} minit):
+- Aktiviti menyejukkan badan ringkas dan soal jawab 2 soalan semakan kefahaman murid.`;
+            } else if (modeTerpilih === 'kumpulan') {
+                langkahAktiviti =
+`1. Cetusan Idea Pantas (${tInduksi} minit):
+- Guru memaparkan satu persoalan/contoh visual berkaitan ${tema} untuk menarik tumpuan murid.
+
+2. Taklimat Tugasan Mikro (${tDemo} minit):
+- Murid dibahagikan kepada kumpulan kecil (3–4 orang) dengan tugasan berfokus kepada ${fokusRingkas}.
+
+3. Aktiviti Stesen / Kolaboratif Pantas (${tAmali} minit):
+- Setiap kumpulan melaksanakan simulasi ringkas atau melengkapkan kad tugasan berkaitan ${fokusUtama} secara bergilir.
+- Wakil kumpulan berkongsi 1 hasil dapatan utama secara lisan (1-Minute Sharing).
+
+4. Penutup & Semakan PBD (${tRumusan} minit):
+- Guru merumuskan isi penting dan membuat semakan penguasaan pantas (isyarat tangan / kuiz lisan).`;
+            } else {
+                langkahAktiviti =
+`1. Set Induksi Ringkas (${tInduksi} minit):
+- Guru mengemukakan situasi harian atau gambar berkaitan ${tema} dan bersoal jawab secara pantas.
+
+2. Penerangan Konsep Teras (${tDemo} minit):
+- Guru menghuraikan perkara asas bagi ${fokusRingkas} menggunakan paparan ringkas / papan putih.
+
+3. Aktiviti Praktikal Think-Pair-Share (${tAmali} minit):
+- Secara berpasangan, murid menganalisis satu contoh kes/situasi mudah dan mencatatkan langkah tindakan bagi ${fokusUtama} pada kertas sebak / buku nota.
+- Beberapa pasangan membentangkan jawapan secara ringkas (30 saat setiap pasangan).
+
+4. Rumusan & Penilaian Pantas (${tRumusan} minit):
+- Guru membuat kesimpulan bersama murid dan merekod tahap penguasaan (PBD).`;
+            }
+
+            const headerInfo = `[Cadangan Aktiviti Mikro AI — Jumlah Masa: ${duration} Minit]\n`;
+            document.getElementById('in-aktiviti').value = headerInfo + langkahAktiviti;
+            updatePreview();
+            showToast(`Cadangan aktiviti praktikal (${duration} minit) berjaya dijana!`);
+        }
+
+        function copyAiActivityPrompt() {
+            const subjek = document.getElementById('sel-subjek').value;
+            const tema = document.getElementById('sel-tema').value;
+            const sk = document.getElementById('sel-sk').value;
+            const sp = getSelectedSpList().join('; ');
+            const duration = document.getElementById('sel-ai-duration').value || '20';
+
+            const promptText = `Bertindak sebagai pakar pedagogi KPM. Cadangkan aktiviti PdPc yang mudah, praktikal, berpusatkan murid dan boleh dilaksanakan dalam tempoh ${duration} minit sahaja (kurang daripada 20 minit) tanpa persediaan rumit:\n- Mata Pelajaran: ${subjek}\n- Tema/Tajuk: ${tema}\n- Standard Kandungan (SK): ${sk}\n- Standard Pembelajaran (SP): ${sp}\nSertakan pecahan minit bagi setiap langkah (Permulaan, Aktiviti Utama, Penutup) yang ringkas dan padat untuk ditulis dalam e-RPH.`;
+
+            const ta = document.createElement('textarea');
+            ta.value = promptText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Prompt Aktiviti AI (< 20 minit) berjaya disalin!');
+        }
+
+        function updateAiAchievementBadge() {
+            const capai = parseInt(document.getElementById('in-capai').value, 10) || 0;
+            const hadir = Math.max(1, parseInt(document.getElementById('in-hadir').value, 10) || 1);
+            const pct = Math.min(100, Math.round((capai / hadir) * 1000) / 10);
+            const badge = document.getElementById('ai-percent-badge');
+            if (badge) badge.textContent = `${pct}% Menguasai`;
+        }
+
+        function generateSmartAiReflection() {
+            const capai = parseInt(document.getElementById('in-capai').value, 10) || 0;
+            const hadir = Math.max(1, parseInt(document.getElementById('in-hadir').value, 10) || 1);
+            const belum = Math.max(0, hadir - capai);
+            const pct = Math.min(100, Math.round((capai / hadir) * 1000) / 10);
+            const status = document.getElementById('sel-status-pdpc').value;
+            const fokus = document.querySelector('input[name="fokus-ai"]:checked')?.value || 'kemahiran_asas';
+            const tema = document.getElementById('sel-tema').value || 'tajuk hari ini';
+
+            if (status === 'tangguh_aktiviti' || status === 'tangguh_cuti') {
+                const sebab = status === 'tangguh_aktiviti' ? 'program / aktiviti rasmi sekolah' : 'cuti umum / urusan rasmi luar';
+                document.getElementById('in-refleksi').value = `PdPc hari ini ditangguhkan kerana ${sebab}. Kandungan kurikulum bagi ${tema} akan dibawa dan dilaksanakan pada sesi PdPc yang berikutnya.`;
+                updatePreview();
+                showToast('Refleksi penangguhan PdPc berjaya dijana.');
+                return;
+            }
+
+            const sarananMap = {
+                kemahiran_asas: {
+                    kekangan: `Sebilangan murid (${belum} orang) masih memerlukan bimbingan berfokus dalam menguasai teknik dan kemahiran asas bagi ${tema}.`,
+                    cadangan: `• Pemulihan: Membahagikan latihan kepada fasa ansur maju yang lebih ringkas dengan bimbingan rakan sebaya (Peer Coaching).\n• Pengayaan: Murid yang telah menguasai (${capai} orang) diberikan cabaran aplikasi dalam situasi sebenar / permainan kecil.`
+                },
+                masa_peralatan: {
+                    kekangan: `Kekangan masa transisi aktiviti dan agihan peralatan mengehadkan bilangan ulangan latihan bagi setiap murid.`,
+                    cadangan: `• Penambahbaikan: Menyusun stesen aktiviti lebih awal sebelum PdPc bermula dan menggunakan isyarat masa yang jelas.\n• Tindakan Susulan: ${belum} orang murid yang belum mencapai objektif akan diberikan latihan pengukuhan pada awal sesi akan datang.`
+                },
+                murid_pasif: {
+                    kekangan: `Terdapat beberapa orang murid kurang yakin dan pasif semasa aktiviti kumpulan dijalankan.`,
+                    cadangan: `• Penambahbaikan: Memberikan peranan khusus kepada setiap ahli kumpulan (ketua, pencatat, pembentang) serta peneguhan positif secara berkala.\n• Tindakan Susulan: Bimbingan secara individu diberikan kepada ${belum} orang murid yang masih memerlukan sokongan.`
+                },
+                pembezaan_aras: {
+                    kekangan: `Perbezaan tahap keupayaan fizikal dan kefahaman murid mempengaruhi kelancaran tugasan seragam.`,
+                    cadangan: `• Penambahbaikan: Mengaplikasikan pendekatan Pembelajaran Terbeza (Differentiated Instruction) mengikut tahap keupayaan murid.\n• Tindakan Susulan: Lembaran/tugasan berperingkat disediakan untuk ${belum} orang murid pemulihan dan ${capai} orang murid pengayaan.`
+                },
+                tiada_kekangan: {
+                    kekangan: `Sesi PdPc berjalan dengan sangat lancar dan murid menunjukkan penglibatan aktif serta kerjasama yang tinggi.`,
+                    cadangan: `• Pengukuhan & Pengayaan: Meneruskan kemahiran aras lebih tinggi (KBAT) pada sesi berikutnya dan menggalakkan pembelajaran kendiri bagi ${belum > 0 ? belum + ' orang murid yang memerlukan bimbingan tambahan' : 'semua murid'}.`
+                }
+            };
+
+            const pilihan = sarananMap[fokus] || sarananMap.kemahiran_asas;
+            const statusAyat = status === 'ulang_kaji'
+                ? 'PdPc perlu diulang kaji pada sesi hadapan bagi memastikan penguasaan menyeluruh.'
+                : 'PdPc berjalan lancar dan objektif pembelajaran tercapai.';
+
+            const teksRefleksi = `1. Pencapaian Objektif:\nSeramai ${capai}/${hadir} orang murid (${pct}%) telah berjaya mencapai objektif pembelajaran yang ditetapkan dan menguasai kemahiran dalam ${tema}. ${statusAyat}\n\n2. Kekuatan & Kekangan PdPc:\n${pilihan.kekangan}\n\n3. Cadangan Penambahbaikan & Tindakan Susulan:\n${pilihan.cadangan}`;
+
+            document.getElementById('in-refleksi').value = teksRefleksi;
+            updatePreview();
+            showToast('Refleksi & cadangan penambahbaikan AI berjaya dijana!');
+        }
+
+        function copyAiReflectionPrompt() {
+            const subjek = document.getElementById('sel-subjek').value;
+            const tema = document.getElementById('sel-tema').value;
+            const sp = getSelectedSpList().join('; ');
+            const capai = document.getElementById('in-capai').value;
+            const hadir = document.getElementById('in-hadir').value;
+
+            const promptText = `Bertindak sebagai pakar pedagogi KPM. Tuliskan refleksi e-RPH yang profesional dan ringkas untuk:\n- Subjek: ${subjek}\n- Tajuk: ${tema}\n- Standard Pembelajaran: ${sp}\n- Pencapaian: ${capai}/${hadir} murid menguasai objektif.\nSertakan 1) Impak pencapaian murid, 2) Kekangan PdPc, dan 3) Cadangan intervensi pemulihan serta pengayaan yang praktikal.`;
+
+            const ta = document.createElement('textarea');
+            ta.value = promptText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Prompt AI berjaya disalin! Anda boleh tampal di Gemini atau ChatGPT.');
+        }
+
+        // ==========================================
+        // 5A. TARIKH, HARI & KEMAS KINI PRATONTON A4
+        // ==========================================
+        function initDateAndDay() {
+            const inTarikh = document.getElementById('in-tarikh');
+            if (!inTarikh.value) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                inTarikh.value = `${yyyy}-${mm}-${dd}`;
+            }
+            updateDayFromDate(inTarikh.value);
+        }
+
+        function updateDayFromDate(dateStr) {
+            const hariList = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+            const inHari = document.getElementById('in-hari');
+            if (!dateStr) {
+                inHari.value = '-';
+                return;
+            }
+            const parts = dateStr.split('-');
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            inHari.value = isNaN(d.getTime()) ? '-' : hariList[d.getDay()];
+        }
+
+        function formatDateMalay(dateStr) {
+            if (!dateStr) return '-';
+            const bulan = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+        }
+
+        function formatTime12h(timeStr) {
+            if (!timeStr) return '';
+            const [hStr, mStr] = timeStr.split(':');
+            let h = parseInt(hStr, 10);
+            const ampm = h >= 12 ? 'PTG' : 'PG';
+            h = h % 12 || 12;
+            return `${h}:${mStr} ${ampm}`;
+        }
+
+        function attachRealtimeListeners() {
+            document.getElementById('sel-subjek').addEventListener('change', populateTemaDropdown);
+            document.getElementById('sel-tema').addEventListener('change', populateSkDropdown);
+            document.getElementById('sel-sk').addEventListener('change', populateSpDropdown);
+
+            document.getElementById('in-tarikh').addEventListener('change', (e) => {
+                updateDayFromDate(e.target.value);
+                updatePreview();
+            });
+
+            const watchedIds = [
+                'in-sekolah', 'in-guru', 'in-minggu', 'in-kelas',
+                'in-masa-mula', 'in-masa-tamat', 'in-objektif',
+                'in-aktiviti', 'in-refleksi'
+            ];
+
+            watchedIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', () => {
+                        if (id === 'in-sekolah') localStorage.setItem('erph_sekolah', el.value);
+                        if (id === 'in-guru') localStorage.setItem('erph_guru', el.value);
+                        if (id === 'in-minggu') localStorage.setItem('erph_minggu', el.value);
+                        if (id === 'in-kelas') localStorage.setItem('erph_kelas', el.value);
+                        updatePreview();
+                    });
+                }
+            });
+        }
+
+        function updatePreview() {
+            const sekolah = document.getElementById('in-sekolah').value.trim() || 'NAMA SEKOLAH';
+            const guru = document.getElementById('in-guru').value.trim() || 'Nama Guru';
+            const minggu = document.getElementById('in-minggu').value.trim() || '-';
+            const tarikh = formatDateMalay(document.getElementById('in-tarikh').value);
+            const hari = document.getElementById('in-hari').value || '-';
+            const kelas = document.getElementById('in-kelas').value.trim() || '-';
+
+            const mMula = formatTime12h(document.getElementById('in-masa-mula').value);
+            const mTamat = formatTime12h(document.getElementById('in-masa-tamat').value);
+            const masa = (mMula && mTamat) ? `${mMula} - ${mTamat}` : '-';
+
+            document.getElementById('prev-sekolah').textContent = sekolah;
+            document.getElementById('prev-guru').textContent = guru;
+            document.getElementById('prev-sign-guru').textContent = guru;
+            document.getElementById('prev-minggu').textContent = minggu;
+            document.getElementById('prev-tarikh').textContent = tarikh;
+            document.getElementById('prev-hari').textContent = hari;
+            document.getElementById('prev-kelas').textContent = kelas;
+            document.getElementById('prev-masa').textContent = masa;
+
+            document.getElementById('prev-subjek').textContent = document.getElementById('sel-subjek').value || '-';
+            document.getElementById('prev-tema').textContent = document.getElementById('sel-tema').value || '-';
+            document.getElementById('prev-sk').textContent = document.getElementById('sel-sk').value || '-';
+
+            const selectedSps = getSelectedSpList();
+            document.getElementById('prev-sp').textContent = selectedSps.length > 0 ? selectedSps.join('\n') : '-';
+
+            document.getElementById('prev-objektif').textContent = document.getElementById('in-objektif').value || '-';
+            document.getElementById('prev-aktiviti').textContent = document.getElementById('in-aktiviti').value || '-';
+            document.getElementById('prev-emk').textContent = getCheckedValues('emk');
+            document.getElementById('prev-nilai').textContent = getCheckedValues('nilai');
+            document.getElementById('prev-bbm').textContent = getCheckedValues('bbm');
+            document.getElementById('prev-tp').textContent = getCheckedValues('tp');
+            document.getElementById('prev-refleksi').textContent = document.getElementById('in-refleksi').value || '-';
+        }
+
+        // ==========================================
+        // 5B. CETAK / SIMPAN PDF & EKSPORT WORD
+        // ==========================================
+        function autoLogGeneratedRph() {
+            const tarikh = document.getElementById('in-tarikh').value;
+            const kelas = document.getElementById('in-kelas').value.trim();
+            const subjek = document.getElementById('sel-subjek').value;
+            const sk = document.getElementById('sel-sk').value;
+            const sp = getSelectedSpList();
+            if (!subjek || !sk || sp.length === 0) return;
+
+            // Elak duplikasi jika rekod hari, kelas, subjek dan SP yang sama sudah direkodkan
+            const spKey = [...sp].sort().join('|');
+            const alreadyExists = savedRecords.some(r =>
+                r.tarikh === tarikh &&
+                r.kelas === kelas &&
+                r.subjek === subjek &&
+                r.sk === sk &&
+                [...(Array.isArray(r.sp) ? r.sp : [r.sp])].sort().join('|') === spKey
+            );
+
+            if (!alreadyExists) {
+                saveCurrentRPH(true);
+            }
+        }
+
+        function printOrSavePdf() {
+            updatePreview();
+            autoLogGeneratedRph();
+            const docEl = document.getElementById('rph-document');
+            if (!docEl) return;
+
+            const subjekTitle = document.getElementById('sel-subjek').value || 'Subjek';
+            const tarikhTitle = document.getElementById('in-tarikh').value || '';
+            const printTitle = `e-RPH_${subjekTitle}_${tarikhTitle}`.replace(/\s+/g, '_');
+
+            // Cuba buka tetingkap cetakan bersih A4 (berkesan di dalam iframe seperti Google Sites / Preview)
+            const printWin = window.open('', '_blank', 'width=900,height=1100');
+            if (printWin && printWin.document) {
+                printWin.document.open();
+                printWin.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="ms">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>${escapeHtml(printTitle)}</title>
+                        <script src="https://cdn.tailwindcss.com"><\/script>
+                        <style>
+                            @page { size: A4 portrait; margin: 12mm; }
+                            body {
+                                font-family: Arial, Helvetica, sans-serif;
+                                background: #ffffff;
+                                color: #0f172a;
+                                margin: 0;
+                                padding: 0;
+                            }
+                            .a4-paper {
+                                width: 100%;
+                                max-width: 190mm;
+                                margin: 0 auto;
+                                padding: 0;
+                            }
+                            .rph-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                font-size: 10pt;
+                                line-height: 1.45;
+                                margin-bottom: 12px;
+                            }
+                            .rph-table th, .rph-table td {
+                                border: 1px solid #334155;
+                                padding: 6px 9px;
+                                vertical-align: top;
+                                text-align: left;
+                            }
+                            .rph-table th {
+                                background-color: #f1f5f9 !important;
+                                font-weight: 600;
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                            .whitespace-pre-line { white-space: pre-line; }
+                            .hidden { display: none !important; }
+                            .flex { display: flex; }
+                            .items-center { align-items: center; }
+                            .justify-between { justify-content: space-between; }
+                            .gap-3\.5 { gap: 0.875rem; }
+                            .gap-4 { gap: 1rem; }
+                            .gap-12 { gap: 3rem; }
+                            .grid { display: grid; }
+                            .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                            .border-b-2 { border-bottom: 2px solid #1e293b; }
+                            .border-t { border-top: 1px solid #94a3b8; }
+                            .pb-3 { padding-bottom: 0.75rem; }
+                            .pt-1 { padding-top: 0.25rem; }
+                            .pt-4 { padding-top: 1rem; }
+                            .mb-4 { margin-bottom: 1rem; }
+                            .mb-10 { margin-bottom: 2.5rem; }
+                            .mt-0\.5 { margin-top: 0.125rem; }
+                            .mt-8 { margin-top: 2rem; }
+                            .text-right { text-align: right; }
+                            .text-xs { font-size: 0.75rem; }
+                            .text-sm { font-size: 0.875rem; }
+                            .text-base { font-size: 1rem; }
+                            .font-bold { font-weight: 700; }
+                            .font-semibold { font-weight: 600; }
+                            .uppercase { text-transform: uppercase; }
+                            .w-4\/5 { width: 80%; }
+                            .shrink-0 { flex-shrink: 0; }
+                            .flex-1 { flex: 1 1 0%; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="a4-paper">${docEl.innerHTML}</div>
+                        <script>
+                            window.onload = function() {
+                                setTimeout(function() {
+                                    window.focus();
+                                    window.print();
+                                }, 450);
+                            };
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                printWin.document.close();
+                showToast('Dialog Cetak / Simpan PDF dibuka. Pilih "Save as PDF" pada Destination.');
+            } else {
+                // Sandaran jika popup disekat oleh pelayar
+                window.focus();
+                window.print();
+            }
+        }
+
+        function exportToWord() {
+            const sekolah = escapeHtml(document.getElementById('in-sekolah').value.trim() || 'NAMA SEKOLAH');
+            const guru = escapeHtml(document.getElementById('in-guru').value.trim() || 'Nama Guru');
+            const minggu = escapeHtml(document.getElementById('in-minggu').value.trim() || '-');
+            const tarikhRaw = document.getElementById('in-tarikh').value;
+            const tarikh = escapeHtml(formatDateMalay(tarikhRaw));
+            const hari = escapeHtml(document.getElementById('in-hari').value || '-');
+            const kelas = escapeHtml(document.getElementById('in-kelas').value.trim() || '-');
+            const masaMula = formatTime12h(document.getElementById('in-masa-mula').value);
+            const masaTamat = formatTime12h(document.getElementById('in-masa-tamat').value);
+            const masa = escapeHtml((masaMula && masaTamat) ? `${masaMula} - ${masaTamat}` : '-');
+
+            const subjek = escapeHtml(document.getElementById('sel-subjek').value || '-');
+            const tema = escapeHtml(document.getElementById('sel-tema').value || '-');
+            const sk = escapeHtml(document.getElementById('sel-sk').value || '-');
+            
+            const selectedSps = getSelectedSpList();
+            const spHtml = selectedSps.length > 0 ? selectedSps.map(s => escapeHtml(s)).join('<br>') : '-';
+
+            const formatMultiline = (txt) => escapeHtml(txt || '-').replace(/\n/g, '<br>');
+            const objektifHtml = formatMultiline(document.getElementById('in-objektif').value);
+            const aktivitiHtml = formatMultiline(document.getElementById('in-aktiviti').value);
+            const refleksiHtml = formatMultiline(document.getElementById('in-refleksi').value);
+
+            const emk = escapeHtml(getCheckedValues('emk'));
+            const nilai = escapeHtml(getCheckedValues('nilai'));
+            const bbm = escapeHtml(getCheckedValues('bbm'));
+            const tp = escapeHtml(getCheckedValues('tp'));
+
+            // Sediakan blok imej logo dengan dimensi piksel eksplisit untuk Microsoft Word
+            let wordLogoCell = '';
+            if (schoolLogoBase64) {
+                const prevImgEl = document.getElementById('prev-logo-img');
+                const aspectRatio = (prevImgEl && prevImgEl.naturalWidth && prevImgEl.naturalHeight)
+                    ? (prevImgEl.naturalWidth / prevImgEl.naturalHeight)
+                    : 1;
+                const wordHeight = schoolLogoSize;
+                const wordWidth = Math.round(wordHeight * aspectRatio);
+
+                wordLogoCell = `
+                    <td style="width: ${wordWidth + 14}px; border: none; border-bottom: 2px solid #000000; padding: 4pt 10pt 6pt 0; vertical-align: middle;">
+                        <img src="${schoolLogoBase64}" width="${wordWidth}" height="${wordHeight}" style="width: ${wordWidth}px; height: ${wordHeight}px;" />
+                    </td>
+                `;
+            }
+
+            const wordHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                      xmlns:w='urn:schemas-microsoft-com:office:word'
+                      xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>e-RPH ${subjek}</title>
+                    <style>
+                        @page Section1 {
+                            size: 21.0cm 29.7cm;
+                            margin: 1.5cm 1.5cm 1.5cm 1.5cm;
+                            mso-header-margin: 35.4pt;
+                            mso-footer-margin: 35.4pt;
+                            mso-paper-source: 0;
+                        }
+                        div.Section1 { page: Section1; }
+                        body {
+                            font-family: Arial, sans-serif;
+                            font-size: 10.5pt;
+                            color: #000000;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 12pt;
+                        }
+                        th, td {
+                            border: 1px solid #000000;
+                            padding: 6pt 8pt;
+                            vertical-align: top;
+                            text-align: left;
+                            font-size: 10pt;
+                        }
+                        th {
+                            background-color: #f1f5f9;
+                            font-weight: bold;
+                        }
+                        .header-table td {
+                            border: none;
+                            border-bottom: 2px solid #000000;
+                            padding: 4pt 0 6pt 0;
+                            vertical-align: middle;
+                        }
+                        .sign-table td {
+                            border: none;
+                            padding-top: 28pt;
+                            width: 50%;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="Section1">
+                        <table class="header-table">
+                            <tr>
+                                ${wordLogoCell}
+                                <td style="width: ${schoolLogoBase64 ? '60%' : '70%'};">
+                                    <div style="font-size: 12pt; font-weight: bold; text-transform: uppercase;">${sekolah}</div>
+                                    <div style="font-size: 10.5pt; font-weight: bold; margin-top: 2pt;">RANCANGAN PENGAJARAN HARIAN (e-RPH)</div>
+                                </td>
+                                <td style="width: 30%; text-align: right;">
+                                    <div style="font-size: 10.5pt; font-weight: bold;">${minggu}</div>
+                                    <div style="font-size: 9.5pt; margin-top: 2pt;">${guru}</div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table>
+                            <tr>
+                                <th style="width: 20%;">MATA PELAJARAN</th>
+                                <td style="width: 30%; font-weight: bold;">${subjek}</td>
+                                <th style="width: 20%;">TARIKH / HARI</th>
+                                <td style="width: 30%;">${tarikh} (${hari})</td>
+                            </tr>
+                            <tr>
+                                <th>KELAS</th>
+                                <td>${kelas}</td>
+                                <th>MASA</th>
+                                <td>${masa}</td>
+                            </tr>
+                            <tr>
+                                <th>TEMA / TAJUK</th>
+                                <td colspan="3" style="font-weight: bold;">${tema}</td>
+                            </tr>
+                        </table>
+
+                        <table>
+                            <tr>
+                                <th style="width: 28%;">STANDARD KANDUNGAN (SK)</th>
+                                <td style="width: 72%;">${sk}</td>
+                            </tr>
+                            <tr>
+                                <th>STANDARD PEMBELAJARAN (SP)</th>
+                                <td>${spHtml}</td>
+                            </tr>
+                            <tr>
+                                <th>OBJEKTIF PEMBELAJARAN</th>
+                                <td>${objektifHtml}</td>
+                            </tr>
+                            <tr>
+                                <th>AKTIVITI PENGAJARAN &amp; PEMBELAJARAN (PdPc)</th>
+                                <td>${aktivitiHtml}</td>
+                            </tr>
+                            <tr>
+                                <th>ELEMEN MERENTAS KURIKULUM (EMK)</th>
+                                <td>${emk}</td>
+                            </tr>
+                            <tr>
+                                <th>NILAI MURNI</th>
+                                <td>${nilai}</td>
+                            </tr>
+                            <tr>
+                                <th>BAHAN BANTU MENGAJAR (BBM)</th>
+                                <td>${bbm}</td>
+                            </tr>
+                            <tr>
+                                <th>TAHAP PENGUASAAN (PBD)</th>
+                                <td>${tp}</td>
+                            </tr>
+                            <tr>
+                                <th>REFLEKSI / IMPAK</th>
+                                <td>${refleksiHtml}</td>
+                            </tr>
+                        </table>
+
+                        <table class="sign-table">
+                            <tr>
+                                <td>
+                                    Disediakan oleh:<br><br><br>
+                                    ____________________________________<br>
+                                    <strong>${guru.toUpperCase()}</strong><br>
+                                    Guru Mata Pelajaran
+                                </td>
+                                <td>
+                                    Disemak / Disahkan oleh:<br><br><br>
+                                    ____________________________________<br>
+                                    <strong>PENTADBIR SEKOLAH</strong><br>
+                                    Guru Besar / Penolong Kanan
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordHtml], {
+                type: 'application/msword;charset=utf-8'
+            });
+
+            const cleanSubjek = (document.getElementById('sel-subjek').value || 'Subjek').replace(/[^a-zA-Z0-9]/g, '_');
+            const cleanDate = tarikhRaw || 'Tarikh';
+            const filename = `e-RPH_${cleanSubjek}_${cleanDate}.doc`;
+
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement('a');
+            downloadLink.href = url;
+            downloadLink.download = filename;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
+
+            autoLogGeneratedRph();
+            showToast(`Fail Word (${filename}) berjaya dimuat turun & statistik dikemas kini!`);
+        }
+
+        // ==========================================
+        // 6. PENGURUSAN DATA DSKP (MODAL CRUD & JSON)
+        // ==========================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'modal-dskp') renderDskpList();
+            if (id === 'modal-rekod') renderSavedRecordsList();
+            if (id === 'modal-statistik') initStatisticsModal();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function addNewDskpEntry() {
+            const subjek = document.getElementById('new-dskp-subjek').value.trim();
+            const tema = document.getElementById('new-dskp-tema').value.trim();
+            const sk = document.getElementById('new-dskp-sk').value.trim();
+            const sp = document.getElementById('new-dskp-sp').value.trim();
+
+            if (!subjek || !tema || !sk || !sp) {
+                showToast('Sila lengkapkan semua ruangan Subjek, Tema, SK dan SP.', 'error');
+                return;
+            }
+
+            // Jika SK yang sama sudah wujud, tambahkan SP ke dalam array SK tersebut
+            const existing = dskpData.find(item => item.subjek === subjek && item.tema === tema && item.sk === sk);
+            if (existing) {
+                if (!Array.isArray(existing.sp)) existing.sp = [existing.sp];
+                existing.sp.push(sp);
+            } else {
+                dskpData.push({
+                    id: 'custom-' + Date.now(),
+                    subjek, tema, sk, sp: [sp]
+                });
+            }
+            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            
+            document.getElementById('new-dskp-sp').value = '';
+            renderDskpList();
+            populateSubjekDropdown();
+            showToast('Data DSKP berjaya ditambah!');
+        }
+
+        function deleteDskpEntry(id) {
+            dskpData = dskpData.filter(item => item.id !== id);
+            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            renderDskpList();
+            populateSubjekDropdown();
+            showToast('Entri DSKP dipadam.');
+        }
+
+        function renderDskpList() {
+            const container = document.getElementById('dskp-list-container');
+            if (dskpData.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-4">Tiada data DSKP.</p>';
+                return;
+            }
+            container.innerHTML = dskpData.map(item => {
+                const spDisplay = Array.isArray(item.sp) ? item.sp.join(' | ') : item.sp;
+                return `
+                    <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-start justify-between gap-3 text-xs">
+                        <div class="space-y-1">
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 font-bold rounded">${escapeHtml(item.subjek)}</span>
+                            <p class="font-semibold text-slate-800">${escapeHtml(item.tema)}</p>
+                            <p class="text-slate-600"><strong>SK:</strong> ${escapeHtml(item.sk)}</p>
+                            <p class="text-slate-600"><strong>SP:</strong> ${escapeHtml(spDisplay)}</p>
+                        </div>
+                        <button onclick="deleteDskpEntry('${item.id}')" class="text-rose-500 hover:text-rose-700 p-1 shrink-0" title="Padam">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportDskpJson() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dskpData, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "pangkalan-data-dskp.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast('Fail JSON DSKP berjaya dimuat turun.');
+        }
+
+        function importDskpJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        dskpData = normalizeDskpArray(imported);
+                        localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                        renderDskpList();
+                        populateSubjekDropdown();
+                        showToast(`Berjaya mengimport ${dskpData.length} entri Standard Kandungan DSKP!`);
+                    } else {
+                        showToast('Format fail JSON tidak sah.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Ralat membaca fail JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDefaultDskp() {
+            dskpData = normalizeDskpArray(DEFAULT_DSKP);
+            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            renderDskpList();
+            populateSubjekDropdown();
+            showToast('Data DSKP asal telah dipulihkan.');
+        }
+
+        // ==========================================
+        // 7. SIMPAN & MUAT SEMULA REKOD RPH HARIAN
+        // ==========================================
+        function saveCurrentRPH(isSilent = false) {
+            const record = {
+                id: Date.now(),
+                tarikh: document.getElementById('in-tarikh').value,
+                hari: document.getElementById('in-hari').value,
+                kelas: document.getElementById('in-kelas').value,
+                masaMula: document.getElementById('in-masa-mula').value,
+                masaTamat: document.getElementById('in-masa-tamat').value,
+                subjek: document.getElementById('sel-subjek').value,
+                tema: document.getElementById('sel-tema').value,
+                sk: document.getElementById('sel-sk').value,
+                sp: getSelectedSpList(),
+                objektif: document.getElementById('in-objektif').value,
+                aktiviti: document.getElementById('in-aktiviti').value,
+                refleksi: document.getElementById('in-refleksi').value,
+                emk: Array.from(document.querySelectorAll('input[name="emk"]:checked')).map(c => c.value),
+                nilai: Array.from(document.querySelectorAll('input[name="nilai"]:checked')).map(c => c.value),
+                bbm: Array.from(document.querySelectorAll('input[name="bbm"]:checked')).map(c => c.value),
+                tp: Array.from(document.querySelectorAll('input[name="tp"]:checked')).map(c => c.value)
+            };
+
+            savedRecords.unshift(record);
+            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
+            updateRecordCounter();
+            updateDskpIndicators();
+            populateSpDropdown();
+            if (!isSilent) {
+                showToast('Rekod e-RPH berjaya disimpan & statistik SK/SP dikemas kini!');
+            }
+        }
+
+        function updateRecordCounter() {
+            document.getElementById('rekod-count').textContent = savedRecords.length;
+        }
+
+        function renderSavedRecordsList() {
+            const container = document.getElementById('rekod-list-container');
+            if (!container) return;
+
+            if (savedRecords.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Tiada rekod e-RPH disimpan lagi.</p>';
+                return;
+            }
+
+            container.innerHTML = savedRecords.map(rec => {
+                const spList = Array.isArray(rec.sp) ? rec.sp : (rec.sp ? [rec.sp] : []);
+                return `
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-start justify-between gap-3 hover:border-blue-300 transition">
+                        <div class="space-y-1 flex-1 cursor-pointer" onclick="loadSavedRecord(${rec.id})">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-[11px] font-bold rounded">${escapeHtml(rec.subjek)}</span>
+                                <span class="text-xs font-semibold text-slate-700">${escapeHtml(formatDateMalay(rec.tarikh))} (${escapeHtml(rec.hari || '-')})</span>
+                                <span class="text-xs font-medium text-slate-500">• Kelas: ${escapeHtml(rec.kelas || '-')}</span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(rec.tema)}</p>
+                            <p class="text-[11px] text-slate-600"><strong>SK:</strong> ${escapeHtml(rec.sk)}</p>
+                            <p class="text-[11px] text-slate-600"><strong>SP (${spList.length}):</strong> ${escapeHtml(spList.join('; '))}</p>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <button onclick="loadSavedRecord(${rec.id})" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold rounded-md">
+                                Muat Semula
+                            </button>
+                            <button onclick="deleteSavedRecord(${rec.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold rounded-md">
+                                Padam
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7A. STATISTIK & INDIKATOR PELAKSANAAN SK / SP
+        // ==========================================
+        function calculateDskpStats(subjekName, kelasFilter = 'ALL') {
+            const entries = dskpData.filter(item => item.subjek === subjekName);
+            const allSkSet = new Set();
+            const allSpSet = new Set();
+
+            entries.forEach(item => {
+                if (item.sk) allSkSet.add(item.sk);
+                const sps = Array.isArray(item.sp) ? item.sp : (item.sp ? [item.sp] : []);
+                sps.forEach(s => allSpSet.add(s));
+            });
+
+            const matchingRecords = savedRecords.filter(r =>
+                r.subjek === subjekName &&
+                (kelasFilter === 'ALL' || (r.kelas || '').trim().toLowerCase() === kelasFilter.toLowerCase())
+            );
+
+            const doneSkSet = new Set();
+            const doneSpMap = new Map(); // spText -> senarai tarikh/kelas
+
+            matchingRecords.forEach(r => {
+                if (r.sk && allSkSet.has(r.sk)) doneSkSet.add(r.sk);
+                const rSps = Array.isArray(r.sp) ? r.sp : (r.sp ? [r.sp] : []);
+                rSps.forEach(spText => {
+                    if (allSpSet.has(spText)) {
+                        if (!doneSpMap.has(spText)) doneSpMap.set(spText, []);
+                        doneSpMap.get(spText).push(`${formatDateMalay(r.tarikh)} (${r.kelas || '-'})`);
+                    }
+                    // Tandakan SK induk sebagai dilaksanakan jika mana-mana SP di bawahnya telah diajar
+                    entries.forEach(e => {
+                        const eSps = Array.isArray(e.sp) ? e.sp : [e.sp];
+                        if (eSps.includes(spText)) doneSkSet.add(e.sk);
+                    });
+                });
+            });
+
+            const totalSk = allSkSet.size;
+            const totalSp = allSpSet.size;
+            const doneSk = doneSkSet.size;
+            const doneSp = doneSpMap.size;
+
+            const skPct = totalSk > 0 ? Math.round((doneSk / totalSk) * 100) : 0;
+            const spPct = totalSp > 0 ? Math.round((doneSp / totalSp) * 100) : 0;
+
+            return {
+                entries,
+                totalSk,
+                doneSk,
+                skPct,
+                totalSp,
+                doneSp,
+                spPct,
+                remSp: Math.max(0, totalSp - doneSp),
+                doneSkSet,
+                doneSpMap
+            };
+        }
+
+        function updateDskpIndicators() {
+            const currentSubjek = document.getElementById('sel-subjek')?.value;
+            if (!currentSubjek) return;
+
+            const stats = calculateDskpStats(currentSubjek, 'ALL');
+
+            const navPct = document.getElementById('nav-sp-pct');
+            if (navPct) navPct.textContent = `${stats.spPct}%`;
+
+            const miniSkStat = document.getElementById('mini-sk-stat');
+            const miniSkBar = document.getElementById('mini-sk-bar');
+            const miniSpStat = document.getElementById('mini-sp-stat');
+            const miniSpBar = document.getElementById('mini-sp-bar');
+
+            if (miniSkStat) miniSkStat.textContent = `${stats.doneSk}/${stats.totalSk} (${stats.skPct}%)`;
+            if (miniSkBar) miniSkBar.style.width = `${stats.skPct}%`;
+            if (miniSpStat) miniSpStat.textContent = `${stats.doneSp}/${stats.totalSp} (${stats.spPct}%)`;
+            if (miniSpBar) miniSpBar.style.width = `${stats.spPct}%`;
+        }
+
+        function initStatisticsModal() {
+            const subjekFilter = document.getElementById('stat-subjek-filter');
+            const kelasFilter = document.getElementById('stat-kelas-filter');
+            const currentSubjek = document.getElementById('sel-subjek').value;
+
+            const subjekList = [...new Set(dskpData.map(item => item.subjek))];
+            subjekFilter.innerHTML = subjekList.map(s =>
+                `<option value="${escapeHtml(s)}" ${s === currentSubjek ? 'selected' : ''}>${escapeHtml(s)}</option>`
+            ).join('');
+
+            const kelasList = [...new Set(savedRecords.map(r => (r.kelas || '').trim()).filter(Boolean))];
+            kelasFilter.innerHTML = `<option value="ALL">Semua Kelas</option>` +
+                kelasList.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+
+            renderDskpStatisticsModal();
+        }
+
+        function renderDskpStatisticsModal() {
+            const subjekName = document.getElementById('stat-subjek-filter').value;
+            const kelasName = document.getElementById('stat-kelas-filter').value;
+            const stats = calculateDskpStats(subjekName, kelasName);
+
+            document.getElementById('stat-card-sk-count').textContent = `${stats.doneSk} / ${stats.totalSk}`;
+            document.getElementById('stat-card-sk-pct').textContent = `${stats.skPct}%`;
+            document.getElementById('stat-card-sk-bar').style.width = `${stats.skPct}%`;
+
+            document.getElementById('stat-card-sp-count').textContent = `${stats.doneSp} / ${stats.totalSp}`;
+            document.getElementById('stat-card-sp-pct').textContent = `${stats.spPct}%`;
+            document.getElementById('stat-card-sp-bar').style.width = `${stats.spPct}%`;
+
+            document.getElementById('stat-card-rem-count').textContent = `${stats.remSp}`;
+
+            const detailContainer = document.getElementById('stat-detail-list');
+            if (stats.entries.length === 0) {
+                detailContainer.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Tiada data SK/SP ditemui bagi subjek ini.</p>';
+                return;
+            }
+
+            // Kumpulkan mengikut SK supaya kemas
+            const groupedBySk = new Map();
+            stats.entries.forEach(item => {
+                if (!groupedBySk.has(item.sk)) {
+                    groupedBySk.set(item.sk, { tema: item.tema, sk: item.sk, spList: [] });
+                }
+                const sps = Array.isArray(item.sp) ? item.sp : [item.sp];
+                sps.forEach(s => {
+                    if (!groupedBySk.get(item.sk).spList.includes(s)) {
+                        groupedBySk.get(item.sk).spList.push(s);
+                    }
+                });
+            });
+
+            detailContainer.innerHTML = Array.from(groupedBySk.values()).map(group => {
+                const skDone = stats.doneSkSet.has(group.sk);
+                const skBadge = skDone
+                    ? `<span class="px-2 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded-full shrink-0">SK Dilaksana</span>`
+                    : `<span class="px-2 py-0.5 bg-slate-200 text-slate-600 text-[10px] font-semibold rounded-full shrink-0">Belum Dilaksana</span>`;
+
+                const spItemsHtml = group.spList.map(spText => {
+                    const logs = stats.doneSpMap.get(spText) || [];
+                    const isDone = logs.length > 0;
+                    return `
+                        <div class="flex items-start justify-between gap-3 p-2.5 rounded-lg border ${isDone ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
+                            <div class="flex items-start gap-2 text-xs">
+                                <span class="mt-0.5 font-bold ${isDone ? 'text-emerald-600' : 'text-slate-300'}">${isDone ? '✔' : '○'}</span>
+                                <div>
+                                    <p class="${isDone ? 'text-slate-900 font-medium' : 'text-slate-600'}">${escapeHtml(spText)}</p>
+                                    ${isDone ? `<p class="text-[10px] text-emerald-700 mt-0.5">Direkodkan (${logs.length}x): ${escapeHtml(logs.slice(0, 3).join(', '))}${logs.length > 3 ? '...' : ''}</p>` : ''}
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                                ${isDone ? 'Selesai' : 'Belum'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+                        <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-semibold text-blue-700">${escapeHtml(group.tema)}</p>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">${escapeHtml(group.sk)}</p>
+                            </div>
+                            ${skBadge}
+                        </div>
+                        <div class="p-3 space-y-2">
+                            ${spItemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadSavedRecord(id) {
+            const rec = savedRecords.find(r => r.id === id);
+            if (!rec) return;
+
+            document.getElementById('in-tarikh').value = rec.tarikh;
+            updateDayFromDate(rec.tarikh);
+            document.getElementById('in-kelas').value = rec.kelas;
+            document.getElementById('in-masa-mula').value = rec.masaMula;
+            document.getElementById('in-masa-tamat').value = rec.masaTamat;
+
+            document.getElementById('sel-subjek').value = rec.subjek;
+            populateTemaDropdown();
+            document.getElementById('sel-tema').value = rec.tema;
+            populateSkDropdown();
+            document.getElementById('sel-sk').value = rec.sk;
+            populateSpDropdown();
+
+            const savedSpArray = Array.isArray(rec.sp) ? rec.sp : [rec.sp];
+            document.querySelectorAll('input[name="sp-item"]').forEach(cb => {
+                cb.checked = savedSpArray.includes(cb.value);
+            });
+
+            document.getElementById('in-objektif').value = rec.objektif;
+            document.getElementById('in-aktiviti').value = rec.aktiviti;
+            document.getElementById('in-refleksi').value = rec.refleksi;
+
+            // Pulihkan kotak semak
+            document.querySelectorAll('input[name="emk"]').forEach(cb => cb.checked = rec.emk?.includes(cb.value));
+            document.querySelectorAll('input[name="nilai"]').forEach(cb => cb.checked = rec.nilai?.includes(cb.value));
+            document.querySelectorAll('input[name="bbm"]').forEach(cb => cb.checked = rec.bbm?.includes(cb.value));
+            document.querySelectorAll('input[name="tp"]').forEach(cb => cb.checked = rec.tp?.includes(cb.value));
+
+            updatePreview();
+            closeModal('modal-rekod');
+            showToast('Rekod RPH berjaya dimuatkan.');
+        }
+
+        function deleteSavedRecord(id) {
+            savedRecords = savedRecords.filter(r => r.id !== id);
+            localStorage.setItem('erph_saved_records', JSON.stringify(savedRecords));
+            updateRecordCounter();
+            updateDskpIndicators();
+            populateSpDropdown();
+            renderSavedRecordsList();
+            showToast('Rekod dipadam & statistik dikemas kini.');
+        }
+
+        function resetDailyForm() {
+            document.getElementById('in-objektif').value = '';
+            document.getElementById('in-aktiviti').value = '';
+            document.getElementById('in-refleksi').value = '';
+            initDateAndDay();
+            updatePreview();
+            showToast('Borang harian dikosongkan. Maklumat guru & data DSKP dikekalkan.');
+        }
+
+        // ==========================================
+        // 8. UTILITI NOTIFIKASI & KESELAMATAN HTML
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
+            
+            toast.className = `${bgColor} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
