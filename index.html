@@ -6,7 +6,7 @@
     <title>Sistem Penjana e-RPH Harian (Malaysia)</title>
     <!-- Muat turun Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Muat turun Font Inter & Merriweather untuk dokumen rasmi -->
+    <!-- Muat turun Font Inter & Plus Jakarta Sans untuk dokumen rasmi -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
@@ -160,7 +160,7 @@
             <section class="space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                     <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> 1. Maklumat Asas & Jadual
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span> 1. Maklumat Asas &amp; Jadual
                     </h2>
                     <button onclick="resetDailyForm()" class="text-xs text-rose-600 hover:text-rose-700 font-medium underline">
                         Reset Borang Harian
@@ -203,40 +203,41 @@
                     </div>
                 </div>
 
+                <!-- Maklumat Guru, Minggu, Tarikh, Hari, Kelas & Masa -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
-                        <input type="text" id="in-guru" placeholder="Cikgu Ahmad bin Ali" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="text" id="in-guru" placeholder="Contoh: Cikgu Ahmad bin Ali" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Minggu Persekolahan</label>
-                        <input type="text" id="in-minggu" value="Minggu 12" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="text" id="in-minggu" value="Minggu 1" placeholder="Contoh: Minggu 12" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh</label>
+                        <input type="date" id="in-tarikh" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Hari</label>
+                        <input type="text" id="in-hari" readonly class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-700 font-medium outline-none">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                        <input type="text" id="in-kelas" placeholder="Contoh: 1 Bestari" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh PdPc</label>
-                        <input type="date" id="in-tarikh" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Hari (Auto)</label>
-                        <input type="text" id="in-hari" readonly class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 text-slate-600 rounded-lg font-medium">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
-                        <input type="text" id="in-kelas" placeholder="4 Bestari" value="4 Bestari" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
-                    <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Masa Mula</label>
-                        <input type="time" id="in-masa-mula" value="08:00" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="time" id="in-masa-mula" value="08:00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Masa Tamat</label>
-                        <input type="time" id="in-masa-tamat" value="09:00" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="time" id="in-masa-tamat" value="09:00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
             </section>
@@ -309,7 +310,7 @@
             <!-- Bahagian 3: Objektif & Aktiviti PdPc -->
             <section class="space-y-3">
                 <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 3. Objektif & Aktiviti PdPc
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 3. Objektif &amp; Aktiviti PdPc
                 </h2>
 
                 <div>
@@ -324,7 +325,7 @@
 
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-semibold text-slate-600">Aktiviti Pengajaran & Pembelajaran</label>
+                        <label class="text-xs font-semibold text-slate-600">Aktiviti Pengajaran &amp; Pembelajaran</label>
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="copyAiActivityPrompt()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-md border border-slate-300 transition" title="Salin prompt aktiviti pantas untuk Gemini/ChatGPT">
                                 📋 Prompt AI
@@ -335,15 +336,15 @@
                         </div>
                     </div>
 
-                    <!-- Kad Pembantu Cadangan Aktiviti AI (< 20 Minit) -->
+                    <!-- Kad Pembantu Cadangan Aktiviti AI (< 30 Minit) -->
                     <div class="mb-2 bg-gradient-to-r from-amber-50/90 via-orange-50/70 to-yellow-50/70 p-3 rounded-xl border border-amber-200/90 space-y-2.5 shadow-2xs">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
                                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-amber-600 text-white text-[11px]">AI</span>
-                                Cadangan Aktiviti Praktikal (&lt; 20 Minit)
+                                Cadangan Aktiviti Praktikal (&lt; 30 Minit)
                             </span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200">
-                                Mikro PdPc • 15–20 Minit
+                                Mikro PdPc • 15–30 Minit
                             </span>
                         </div>
 
@@ -352,7 +353,9 @@
                                 <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Tempoh Sasaran</label>
                                 <select id="sel-ai-duration" class="w-full px-2 py-1 text-xs bg-white border border-amber-200 rounded-lg font-medium outline-none focus:ring-2 focus:ring-amber-500">
                                     <option value="15">15 Minit (Sangat Pantas)</option>
-                                    <option value="20" selected>20 Minit (Praktikal &amp; Padat)</option>
+                                    <option value="20">20 Minit (Pantas &amp; Ringkas)</option>
+                                    <option value="25" selected>25 Minit (Praktikal &amp; Padat)</option>
+                                    <option value="30">30 Minit (Lengkap &lt; 30m)</option>
                                 </select>
                             </div>
                             <div>
@@ -367,18 +370,18 @@
                         </div>
 
                         <button type="button" onclick="generateSmartAiActivity()" class="w-full py-1.5 px-3 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center justify-center gap-1.5">
-                            <span>✨ Jana Cadangan Aktiviti AI (&lt; 20 Minit)</span>
+                            <span>✨ Jana Cadangan Aktiviti AI (&lt; 30 Minit)</span>
                         </button>
                     </div>
 
-                    <textarea id="in-aktiviti" rows="7" placeholder="Klik 'Jana Cadangan Aktiviti AI (< 20 Minit)' di atas untuk menjana aktiviti praktikal berdasarkan SK & SP..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    <textarea id="in-aktiviti" rows="7" placeholder="Klik 'Jana Cadangan Aktiviti AI (< 30 Minit)' di atas untuk menjana aktiviti praktikal berdasarkan SK & SP..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                 </div>
             </section>
 
             <!-- Bahagian 4: EMK, Nilai & BBM -->
             <section class="space-y-3">
                 <h2 class="font-bold text-sm uppercase tracking-wider text-blue-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 4. Elemen Merentas Kurikulum & BBM
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span> 4. Elemen Merentas Kurikulum &amp; BBM
                 </h2>
 
                 <div>
@@ -514,7 +517,7 @@
                         </div>
                     </div>
                     <div class="text-right text-xs text-slate-600 shrink-0">
-                        <p class="font-bold text-slate-800 text-sm" id="prev-minggu">Minggu 12</p>
+                        <p class="font-bold text-slate-800 text-sm" id="prev-minggu">Minggu 1</p>
                         <p id="prev-guru" class="mt-0.5 font-medium">Nama Guru</p>
                     </div>
                 </div>
@@ -606,7 +609,7 @@
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-lg">Pengurusan Pangkalan Data DSKP</h3>
-                    <p class="text-xs text-slate-400">Tambah atau sunting subjek, tema, SK dan SP anda sendiri</p>
+                    <p class="text-xs text-slate-400">Menyokong semua mata pelajaran tanpa had • Simpanan dalam satu direktori folder</p>
                 </div>
                 <button onclick="closeModal('modal-dskp')" class="text-slate-400 hover:text-white p-1">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -643,22 +646,42 @@
                 </div>
 
                 <!-- Senarai Data Sedia Ada -->
-                <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h4 class="font-bold text-sm text-slate-800">Senarai Data DSKP Tersimpan</h4>
-                        <div class="flex items-center gap-2">
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                <span>📁</span> Direktori Folder DSKP (<span id="folder-total-subjects">0</span> Mata Pelajaran)
+                            </h4>
+                            <p class="text-[11px] text-slate-500">Semua mata pelajaran yang dimuat naik disimpan bersama tanpa had. Anda boleh menghapuskan mana-mana mata pelajaran atau entri bila-bila masa.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
                             <button onclick="exportDskpJson()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300">
-                                ⬇ Export JSON
+                                ⬇ Eksport Semua (.json)
                             </button>
-                            <label class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 cursor-pointer">
-                                ⬆ Import JSON
-                                <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importDskpJson(event)">
+                            <label class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer flex items-center gap-1">
+                                <span>⬆ Muat Naik &amp; Tambah JSON</span>
+                                <input type="file" id="import-json-file" accept=".json" multiple class="hidden" onchange="importDskpJson(event)">
                             </label>
-                            <button onclick="resetDefaultDskp()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg border border-rose-200">
+                            <button onclick="clearAllDskpData()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-xs">
+                                🗑 Hapus Semua
+                            </button>
+                            <button onclick="resetDefaultDskp()" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300">
                                 Pulih Data Asal
                             </button>
                         </div>
                     </div>
+
+                    <!-- Kad Folder Mata Pelajaran -->
+                    <div id="dskp-folder-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+
+                    <!-- Penapis Paparan Entri -->
+                    <div class="flex items-center justify-between bg-slate-100 px-3 py-2 rounded-lg border border-slate-200">
+                        <span class="text-xs font-semibold text-slate-700">Senarai Kandungan SK &amp; SP:</span>
+                        <select id="dskp-folder-filter" onchange="renderDskpList()" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded-md font-medium outline-none focus:ring-1 focus:ring-blue-500">
+                            <option value="ALL">Semua Folder Mata Pelajaran</option>
+                        </select>
+                    </div>
+
                     <div id="dskp-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
                 </div>
             </div>
@@ -909,7 +932,6 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    // Optimumkan resolusi logo supaya ringan di localStorage & Word
                     const maxDim = 240;
                     let w = img.width;
                     let h = img.height;
@@ -985,8 +1007,17 @@
         // ==========================================
         function populateSubjekDropdown() {
             const selSubjek = document.getElementById('sel-subjek');
+            const prevValue = selSubjek.value;
             const subjekList = [...new Set(dskpData.map(item => item.subjek))];
-            selSubjek.innerHTML = subjekList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+            if (subjekList.length === 0) {
+                selSubjek.innerHTML = '<option value="">-- Tiada Data DSKP (Sila Muat Naik JSON) --</option>';
+            } else {
+                selSubjek.innerHTML = subjekList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+                if (prevValue && subjekList.includes(prevValue)) {
+                    selSubjek.value = prevValue;
+                }
+            }
             populateTemaDropdown();
             updateDskpIndicators();
         }
@@ -1101,21 +1132,21 @@
             const subjek = document.getElementById('sel-subjek').value || '';
             const tema = document.getElementById('sel-tema').value || 'tajuk hari ini';
             const sk = document.getElementById('sel-sk').value || '';
-            const duration = parseInt(document.getElementById('sel-ai-duration').value, 10) || 20;
+            const duration = parseInt(document.getElementById('sel-ai-duration').value, 10) || 25;
             const method = document.getElementById('sel-ai-method').value;
 
-            // Bersihkan kod nombor di hadapan SP untuk membentuk fokus tindakan yang jelas
             const cleanSps = sps.map(sp => sp.replace(/^\d+(\.\d+)*\s*/, '').trim());
             const fokusUtama = cleanSps.join(' serta ');
             const fokusRingkas = cleanSps[0].charAt(0).toLowerCase() + cleanSps[0].slice(1);
 
-            // Tentukan pecahan masa (< 20 minit)
-            const tInduksi = duration === 15 ? 2 : 3;
-            const tDemo = duration === 15 ? 4 : 5;
-            const tAmali = duration === 15 ? 7 : 9;
-            const tRumusan = duration === 15 ? 2 : 3;
+            const timeSplits = {
+                15: { induksi: 2, demo: 4, amali: 7, rumusan: 2 },
+                20: { induksi: 3, demo: 5, amali: 9, rumusan: 3 },
+                25: { induksi: 3, demo: 6, amali: 12, rumusan: 4 },
+                30: { induksi: 4, demo: 7, amali: 14, rumusan: 5 }
+            };
+            const { induksi: tInduksi, demo: tDemo, amali: tAmali, rumusan: tRumusan } = timeSplits[duration] || timeSplits[25];
 
-            // Kesan konteks secara automatik (Pendidikan Jasmani / Amali vs Pendidikan Kesihatan / Teori)
             const gabunganTeks = `${subjek} ${tema} ${sk} ${fokusUtama}`.toLowerCase();
             const isPhysicalOrPractical = /(kemahiran|melakukan|gimnastik|trampolin|tarian|bola|sepak|jaring|tampar|badminton|baling|ragbi|takraw|kriket|keranjang|hoki|pingpong|tenis|sofbol|olahraga|lari|lompat|lontar|rejam|rekreasi|senaman|aerobik|kelenturan|otot|segak|hambur|melombol)/.test(gabunganTeks);
 
@@ -1181,9 +1212,9 @@
             const tema = document.getElementById('sel-tema').value;
             const sk = document.getElementById('sel-sk').value;
             const sp = getSelectedSpList().join('; ');
-            const duration = document.getElementById('sel-ai-duration').value || '20';
+            const duration = document.getElementById('sel-ai-duration').value || '25';
 
-            const promptText = `Bertindak sebagai pakar pedagogi KPM. Cadangkan aktiviti PdPc yang mudah, praktikal, berpusatkan murid dan boleh dilaksanakan dalam tempoh ${duration} minit sahaja (kurang daripada 20 minit) tanpa persediaan rumit:\n- Mata Pelajaran: ${subjek}\n- Tema/Tajuk: ${tema}\n- Standard Kandungan (SK): ${sk}\n- Standard Pembelajaran (SP): ${sp}\nSertakan pecahan minit bagi setiap langkah (Permulaan, Aktiviti Utama, Penutup) yang ringkas dan padat untuk ditulis dalam e-RPH.`;
+            const promptText = `Bertindak sebagai pakar pedagogi KPM. Cadangkan aktiviti PdPc yang mudah, praktikal, berpusatkan murid dan boleh dilaksanakan dalam tempoh ${duration} minit sahaja (kurang daripada 30 minit) tanpa persediaan rumit:\n- Mata Pelajaran: ${subjek}\n- Tema/Tajuk: ${tema}\n- Standard Kandungan (SK): ${sk}\n- Standard Pembelajaran (SP): ${sp}\nSertakan pecahan minit bagi setiap langkah (Permulaan, Aktiviti Utama, Penutup) yang ringkas dan padat untuk ditulis dalam e-RPH.`;
 
             const ta = document.createElement('textarea');
             ta.value = promptText;
@@ -1191,7 +1222,7 @@
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast('Prompt Aktiviti AI (< 20 minit) berjaya disalin!');
+            showToast('Prompt Aktiviti AI (< 30 minit) berjaya disalin!');
         }
 
         function updateAiAchievementBadge() {
@@ -1394,7 +1425,6 @@
             const sp = getSelectedSpList();
             if (!subjek || !sk || sp.length === 0) return;
 
-            // Elak duplikasi jika rekod hari, kelas, subjek dan SP yang sama sudah direkodkan
             const spKey = [...sp].sort().join('|');
             const alreadyExists = savedRecords.some(r =>
                 r.tarikh === tarikh &&
@@ -1419,7 +1449,6 @@
             const tarikhTitle = document.getElementById('in-tarikh').value || '';
             const printTitle = `e-RPH_${subjekTitle}_${tarikhTitle}`.replace(/\s+/g, '_');
 
-            // Cuba buka tetingkap cetakan bersih A4 (berkesan di dalam iframe seperti Google Sites / Preview)
             const printWin = window.open('', '_blank', 'width=900,height=1100');
             if (printWin && printWin.document) {
                 printWin.document.open();
@@ -1511,7 +1540,6 @@
                 printWin.document.close();
                 showToast('Dialog Cetak / Simpan PDF dibuka. Pilih "Save as PDF" pada Destination.');
             } else {
-                // Sandaran jika popup disekat oleh pelayar
                 window.focus();
                 window.print();
             }
@@ -1546,7 +1574,6 @@
             const bbm = escapeHtml(getCheckedValues('bbm'));
             const tp = escapeHtml(getCheckedValues('tp'));
 
-            // Sediakan blok imej logo dengan dimensi piksel eksplisit untuk Microsoft Word
             let wordLogoCell = '';
             if (schoolLogoBase64) {
                 const prevImgEl = document.getElementById('prev-logo-img');
@@ -1732,9 +1759,15 @@
         // ==========================================
         // 6. PENGURUSAN DATA DSKP (MODAL CRUD & JSON)
         // ==========================================
+        let activeFolderFilter = 'ALL';
+
         function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
-            if (id === 'modal-dskp') renderDskpList();
+            if (id === 'modal-dskp') {
+                activeFolderFilter = 'ALL';
+                renderDskpFolders();
+                renderDskpList();
+            }
             if (id === 'modal-rekod') renderSavedRecordsList();
             if (id === 'modal-statistik') initStatisticsModal();
         }
@@ -1754,7 +1787,6 @@
                 return;
             }
 
-            // Jika SK yang sama sudah wujud, tambahkan SP ke dalam array SK tersebut
             const existing = dskpData.find(item => item.subjek === subjek && item.tema === tema && item.sk === sk);
             if (existing) {
                 if (!Array.isArray(existing.sp)) existing.sp = [existing.sp];
@@ -1768,31 +1800,125 @@
             localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
             
             document.getElementById('new-dskp-sp').value = '';
+            renderDskpFolders();
             renderDskpList();
             populateSubjekDropdown();
-            showToast('Data DSKP berjaya ditambah!');
+            showToast('Data DSKP berjaya ditambah ke dalam folder!');
         }
 
         function deleteDskpEntry(id) {
             dskpData = dskpData.filter(item => item.id !== id);
             localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            renderDskpFolders();
             renderDskpList();
             populateSubjekDropdown();
             showToast('Entri DSKP dipadam.');
         }
 
-        function renderDskpList() {
-            const container = document.getElementById('dskp-list-container');
-            if (dskpData.length === 0) {
-                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-4">Tiada data DSKP.</p>';
+        function deleteDskpFolder(subjekName) {
+            dskpData = dskpData.filter(item => item.subjek !== subjekName);
+            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            if (activeFolderFilter === subjekName) activeFolderFilter = 'ALL';
+            renderDskpFolders();
+            renderDskpList();
+            populateSubjekDropdown();
+            showToast(`Folder "${subjekName}" telah dipadam.`);
+        }
+
+        function exportSingleFolderJson(subjekName) {
+            const subset = dskpData.filter(item => item.subjek === subjekName);
+            const cleanName = subjekName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(subset, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `dskp-${cleanName}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast(`Fail folder "${subjekName}" dimuat turun.`);
+        }
+
+        function selectFolderFilter(subjekName) {
+            activeFolderFilter = subjekName;
+            const filterSel = document.getElementById('dskp-folder-filter');
+            if (filterSel) filterSel.value = subjekName;
+            renderDskpFolders();
+            renderDskpList();
+        }
+
+        function renderDskpFolders() {
+            const folderGrid = document.getElementById('dskp-folder-grid');
+            const filterSel = document.getElementById('dskp-folder-filter');
+            const totalSubjBadge = document.getElementById('folder-total-subjects');
+            if (!folderGrid || !filterSel) return;
+
+            const subjekMap = new Map();
+            dskpData.forEach(item => {
+                if (!subjekMap.has(item.subjek)) {
+                    subjekMap.set(item.subjek, { skCount: 0, spCount: 0 });
+                }
+                const stat = subjekMap.get(item.subjek);
+                stat.skCount += 1;
+                stat.spCount += Array.isArray(item.sp) ? item.sp.length : (item.sp ? 1 : 0);
+            });
+
+            const subjekNames = Array.from(subjekMap.keys());
+            if (totalSubjBadge) totalSubjBadge.textContent = subjekNames.length;
+
+            filterSel.innerHTML = `<option value="ALL">Semua Folder Mata Pelajaran (${subjekNames.length} Subjek)</option>` +
+                subjekNames.map(s => `<option value="${escapeHtml(s)}" ${activeFolderFilter === s ? 'selected' : ''}>📁 ${escapeHtml(s)}</option>`).join('');
+
+            if (subjekNames.length === 0) {
+                folderGrid.innerHTML = '<p class="col-span-2 text-xs text-slate-500 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">Tiada folder mata pelajaran disimpan. Klik "Muat Naik & Tambah JSON" untuk menambah mana-mana subjek.</p>';
                 return;
             }
-            container.innerHTML = dskpData.map(item => {
+
+            folderGrid.innerHTML = subjekNames.map(s => {
+                const info = subjekMap.get(s);
+                const isSelected = activeFolderFilter === s;
+                const safeSubjekAttr = escapeHtml(s);
+                return `
+                    <div class="p-3 rounded-xl border transition flex items-start justify-between gap-2 ${isSelected ? 'bg-blue-50 border-blue-400 shadow-2xs' : 'bg-white border-slate-200 hover:border-blue-300'}">
+                        <div class="cursor-pointer flex-1" onclick="selectFolderFilter(this.dataset.subjek)" data-subjek="${safeSubjekAttr}">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-base">📁</span>
+                                <h5 class="text-xs font-bold text-slate-800 leading-snug">${safeSubjekAttr}</h5>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">${info.skCount} SK • ${info.spCount} SP tersimpan</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="exportSingleFolderJson(this.dataset.subjek)" data-subjek="${safeSubjekAttr}" class="px-2 py-1 text-slate-600 hover:text-blue-700 bg-slate-100 hover:bg-blue-100 rounded-md text-[11px] font-semibold" title="Muat Turun Folder Ini">
+                                ⬇
+                            </button>
+                            <button type="button" onclick="deleteDskpFolder(this.dataset.subjek)" data-subjek="${safeSubjekAttr}" class="px-2 py-1 text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 border border-rose-200 rounded-md text-[11px] font-semibold transition" title="Hapus Folder Mata Pelajaran Ini">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDskpList() {
+            const container = document.getElementById('dskp-list-container');
+            const filterSel = document.getElementById('dskp-folder-filter');
+            const selectedFilter = filterSel ? filterSel.value : activeFolderFilter;
+            activeFolderFilter = selectedFilter;
+
+            const filteredData = selectedFilter === 'ALL'
+                ? dskpData
+                : dskpData.filter(item => item.subjek === selectedFilter);
+
+            if (filteredData.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-4">Tiada data DSKP dalam paparan ini.</p>';
+                return;
+            }
+            container.innerHTML = filteredData.map(item => {
                 const spDisplay = Array.isArray(item.sp) ? item.sp.join(' | ') : item.sp;
                 return `
                     <div class="p-3 bg-white border border-slate-200 rounded-lg flex items-start justify-between gap-3 text-xs">
                         <div class="space-y-1">
-                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 font-bold rounded">${escapeHtml(item.subjek)}</span>
+                            <span class="inline-block px-2 py-0.5 bg-blue-50 text-blue-700 font-bold rounded">📁 ${escapeHtml(item.subjek)}</span>
                             <p class="font-semibold text-slate-800">${escapeHtml(item.tema)}</p>
                             <p class="text-slate-600"><strong>SK:</strong> ${escapeHtml(item.sk)}</p>
                             <p class="text-slate-600"><strong>SP:</strong> ${escapeHtml(spDisplay)}</p>
@@ -1809,39 +1935,105 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dskpData, null, 2));
             const dlAnchor = document.createElement('a');
             dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", "pangkalan-data-dskp.json");
+            dlAnchor.setAttribute("download", "folder-semua-dskp-erph.json");
             document.body.appendChild(dlAnchor);
             dlAnchor.click();
             dlAnchor.remove();
-            showToast('Fail JSON DSKP berjaya dimuat turun.');
+            showToast('Semua folder DSKP berjaya dieksport ke satu fail JSON.');
         }
 
-        function importDskpJson(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
+        function mergeDskpEntries(incomingArray) {
+            let addedSkCount = 0;
+            let addedSpCount = 0;
+
+            const normalizedIncoming = normalizeDskpArray(incomingArray);
+            normalizedIncoming.forEach(newItem => {
+                const existing = dskpData.find(curr =>
+                    curr.subjek.trim().toLowerCase() === newItem.subjek.trim().toLowerCase() &&
+                    curr.tema.trim().toLowerCase() === newItem.tema.trim().toLowerCase() &&
+                    curr.sk.trim().toLowerCase() === newItem.sk.trim().toLowerCase()
+                );
+
+                if (existing) {
+                    if (!Array.isArray(existing.sp)) existing.sp = existing.sp ? [existing.sp] : [];
+                    newItem.sp.forEach(spText => {
+                        const alreadyHasSp = existing.sp.some(s => s.trim().toLowerCase() === spText.trim().toLowerCase());
+                        if (!alreadyHasSp) {
+                            existing.sp.push(spText);
+                            addedSpCount++;
+                        }
+                    });
+                } else {
+                    dskpData.push({
+                        ...newItem,
+                        id: 'dskp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)
+                    });
+                    addedSkCount++;
+                    addedSpCount += newItem.sp.length;
+                }
+            });
+
+            return { addedSkCount, addedSpCount };
+        }
+
+        async function importDskpJson(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            let totalAddedSk = 0;
+            let totalAddedSp = 0;
+            let validFilesCount = 0;
+
+            for (const file of files) {
                 try {
-                    const imported = JSON.parse(e.target.result);
+                    const text = await file.text();
+                    const imported = JSON.parse(text);
                     if (Array.isArray(imported)) {
-                        dskpData = normalizeDskpArray(imported);
-                        localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
-                        renderDskpList();
-                        populateSubjekDropdown();
-                        showToast(`Berjaya mengimport ${dskpData.length} entri Standard Kandungan DSKP!`);
-                    } else {
-                        showToast('Format fail JSON tidak sah.', 'error');
+                        const { addedSkCount, addedSpCount } = mergeDskpEntries(imported);
+                        totalAddedSk += addedSkCount;
+                        totalAddedSp += addedSpCount;
+                        validFilesCount++;
                     }
                 } catch (err) {
-                    showToast('Ralat membaca fail JSON.', 'error');
+                    showToast(`Ralat membaca fail: ${file.name}`, 'error');
                 }
-            };
-            reader.readAsText(file);
+            }
+
+            if (validFilesCount > 0) {
+                localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+                renderDskpFolders();
+                renderDskpList();
+                populateSubjekDropdown();
+                if (totalAddedSk > 0 || totalAddedSp > 0) {
+                    showToast(`${validFilesCount} fail digabungkan ke folder (+${totalAddedSk} SK baharu, +${totalAddedSp} SP baharu).`);
+                } else {
+                    showToast('Fail berjaya disemak. Semua kandungan sudah sedia ada di dalam folder.');
+                }
+            } else {
+                showToast('Format JSON tidak sah. Pastikan fail mengandungi senarai array DSKP.', 'error');
+            }
+            event.target.value = '';
+        }
+
+        function clearAllDskpData() {
+            if (dskpData.length === 0) {
+                showToast('Tiada data DSKP untuk dihapuskan.', 'error');
+                return;
+            }
+            dskpData = [];
+            localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            activeFolderFilter = 'ALL';
+            renderDskpFolders();
+            renderDskpList();
+            populateSubjekDropdown();
+            showToast('Semua folder DSKP mata pelajaran telah dihapuskan.');
         }
 
         function resetDefaultDskp() {
             dskpData = normalizeDskpArray(DEFAULT_DSKP);
             localStorage.setItem('erph_dskp_data', JSON.stringify(dskpData));
+            activeFolderFilter = 'ALL';
+            renderDskpFolders();
             renderDskpList();
             populateSubjekDropdown();
             showToast('Data DSKP asal telah dipulihkan.');
@@ -1941,7 +2133,7 @@
             );
 
             const doneSkSet = new Set();
-            const doneSpMap = new Map(); // spText -> senarai tarikh/kelas
+            const doneSpMap = new Map();
 
             matchingRecords.forEach(r => {
                 if (r.sk && allSkSet.has(r.sk)) doneSkSet.add(r.sk);
@@ -1951,7 +2143,6 @@
                         if (!doneSpMap.has(spText)) doneSpMap.set(spText, []);
                         doneSpMap.get(spText).push(`${formatDateMalay(r.tarikh)} (${r.kelas || '-'})`);
                     }
-                    // Tandakan SK induk sebagai dilaksanakan jika mana-mana SP di bawahnya telah diajar
                     entries.forEach(e => {
                         const eSps = Array.isArray(e.sp) ? e.sp : [e.sp];
                         if (eSps.includes(spText)) doneSkSet.add(e.sk);
@@ -2039,7 +2230,6 @@
                 return;
             }
 
-            // Kumpulkan mengikut SK supaya kemas
             const groupedBySk = new Map();
             stats.entries.forEach(item => {
                 if (!groupedBySk.has(item.sk)) {
@@ -2121,7 +2311,6 @@
             document.getElementById('in-aktiviti').value = rec.aktiviti;
             document.getElementById('in-refleksi').value = rec.refleksi;
 
-            // Pulihkan kotak semak
             document.querySelectorAll('input[name="emk"]').forEach(cb => cb.checked = rec.emk?.includes(cb.value));
             document.querySelectorAll('input[name="nilai"]').forEach(cb => cb.checked = rec.nilai?.includes(cb.value));
             document.querySelectorAll('input[name="bbm"]').forEach(cb => cb.checked = rec.bbm?.includes(cb.value));
